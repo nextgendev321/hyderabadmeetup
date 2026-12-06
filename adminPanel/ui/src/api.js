@@ -1,0 +1,44 @@
+export class ApiError extends Error {
+  constructor(message, status, details = []) {
+    super(message);
+    this.status = status;
+    this.details = details;
+  }
+}
+
+async function request(method, url, body, { isForm = false } = {}) {
+  const headers = { 'X-Requested-With': 'hm-admin' };
+  if (body && !isForm) headers['Content-Type'] = 'application/json';
+  let res;
+  try {
+    res = await fetch(url, {
+      method,
+      headers,
+      credentials: 'same-origin',
+      body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
+    });
+  } catch {
+    throw new ApiError('Cannot reach the admin server. Is it running?', 0);
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(data.error || `Request failed (${res.status})`, res.status, data.details || []);
+  return data;
+}
+
+export const api = {
+  me: () => request('GET', '/api/admin/me'),
+  login: (username, password) => request('POST', '/api/admin/login', { username, password }),
+  logout: () => request('POST', '/api/admin/logout'),
+  getContent: () => request('GET', '/api/admin/content'),
+  saveSection: (section, data, version) => request('PUT', `/api/admin/content/${section}`, { data, version }),
+  upload: (file) => {
+    const form = new FormData();
+    form.append('image', file);
+    return request('POST', '/api/admin/upload', form, { isForm: true });
+  },
+  history: () => request('GET', '/api/admin/history'),
+  restore: (id) => request('POST', `/api/admin/history/${id}/restore`),
+  reset: () => request('POST', '/api/admin/reset'),
+};
+
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'http://localhost:5180').replace(/\/$/, '');

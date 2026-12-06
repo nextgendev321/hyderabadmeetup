@@ -1,0 +1,782 @@
+{
+  "site": {
+    "name": "Hyderabad Meet",
+    "brandFirst": "HYDERABAD",
+    "brandSecond": "MEET",
+    "mark": "HM",
+    "orb": "HM",
+    "tagline": "THE CITY, A LITTLE CLOSER",
+    "city": "Hyderabad",
+    "region": "Telangana",
+    "phoneDisplay": "+91 98765 43210",
+    "phoneHref": "+919876543210",
+    "whatsappNumber": "919876543210",
+    "whatsappGreeting": "Hello, I'd like to enquire with Hyderabad Meet.",
+    "whatsappTeamText": "Hello, I would like to enquire with Hyderabad Meet. Please share current event and availability details.",
+    "enquireLabel": "Enquire",
+    "footerBlurb": "A thoughtful directory of event listings, city notes and Hyderabad neighborhood guides.",
+    "footerNote": "Please confirm details and availability directly.",
+    "copyright": "© 2026 Hyderabad Meet",
+    "bottomNote": "Adults 18+ · Event details are subject to confirmation",
+    "nav": [
+      {
+        "label": "Events",
+        "to": "/events"
+      },
+      {
+        "label": "Locations",
+        "to": "/locations"
+      },
+      {
+        "label": "Services",
+        "to": "/services"
+      },
+      {
+        "label": "About",
+        "to": "/about"
+      },
+      {
+        "label": "Pricing",
+        "to": "/pricing"
+      },
+      {
+        "label": "Contact",
+        "to": "/contact"
+      }
+    ],
+    "footerExplore": [
+      {
+        "label": "Events",
+        "to": "/events"
+      },
+      {
+        "label": "Locations",
+        "to": "/locations"
+      },
+      {
+        "label": "Services",
+        "to": "/services"
+      },
+      {
+        "label": "About Hyderabad Meet",
+        "to": "/about"
+      },
+      {
+        "label": "Pricing",
+        "to": "/pricing"
+      },
+      {
+        "label": "Contact",
+        "to": "/contact"
+      }
+    ],
+    "footerAreas": [
+      "banjara-hills",
+      "jubilee-hills",
+      "hitech-city",
+      "gachibowli",
+      "madhapur"
+    ],
+    "ageGate": {
+      "enabled": true,
+      "mark": "A",
+      "eyebrow": "HYDERABAD MEET · HYDERABAD",
+      "titleLine1": "Are you 18",
+      "titleEm": "or older?",
+      "text": "This website is intended for adults. Confirm that you are 18 years of age or older to continue.",
+      "acceptLabel": "Yes, I am 18 or older",
+      "declineLabel": "No, I am under 18",
+      "small": "By continuing, you confirm that you meet the age requirement.",
+      "declineUrl": "https://www.google.com"
+    },
+    "contactStrip": {
+      "eyebrow": "A PERSONAL ENQUIRY",
+      "line1": "Let the details",
+      "line2": "fall into place.",
+      "text": "Reach out to ask about an event, location, or current availability.",
+      "whatsappLabel": "WhatsApp the team"
+    }
+  },
+  "home": {
+    "title": "Hyderabad Events & Meetups | Hyderabad Meet",
+    "hero": {
+      "eyebrow": "HYDERABAD MEET / CITY EVENTS DIRECTORY",
+      "titleLine1": "Meet Hyderabad",
+      "titleEm": "in good company.",
+      "text": "Browse live music, meetups, food trails and workshops in Hyderabad, review each event and listed area, and contact Hyderabad Meet to confirm current details and availability.",
+      "primaryCta": "Browse Hyderabad events",
+      "secondaryCta": "WhatsApp enquiry",
+      "stats": [
+        {
+          "value": "40+",
+          "label": "Monthly events"
+        },
+        {
+          "value": "12",
+          "label": "Hyderabad neighborhood guides"
+        },
+        {
+          "value": "01",
+          "label": "Clear enquiry path"
+        }
+      ],
+      "image": "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=3840&q=75",
+      "imageAlt": "Crowd under warm stage lights at a Hyderabad Meet live event",
+      "captionSmall": "THE CITY, A LITTLE CLOSER",
+      "captionBig": "Hyderabad, India",
+      "stampLetter": "H",
+      "stampSmall": "MEET",
+      "vertical": "HYDERABAD / DECCAN"
+    },
+    "intro": {
+      "eyebrow": "A PLACE TO BEGIN",
+      "titleLine1": "Everything in its",
+      "titleEm": "right place.",
+      "paragraphs": [
+        "Hyderabad Meet brings event listings and local city information together in one calm, easy-to-explore space. Take your time, review what is shared, and reach out when you are ready.",
+        "From Banjara Hills to Hitech City, browse event pages and neighborhood guides built to make each step clearer."
+      ],
+      "linkLabel": "Our point of view"
+    },
+    "featured": {
+      "eyebrow": "THE EDIT · 01—06",
+      "title": "Events in focus",
+      "text": "A small selection from the directory. Every event has its own page with published details and a direct enquiry path.",
+      "linkLabel": "View all events"
+    },
+    "experience": {
+      "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=3840&q=75",
+      "imageAlt": "Friends sharing a table at a Hyderabad community meetup",
+      "eyebrow": "THE HYDERABAD MEET DIRECTORY",
+      "titleLine1": "Events and local guides,",
+      "titleEm": "in one place.",
+      "paragraphs": [
+        "Browse Hyderabad gigs, meetups, workshops and food trails, then use the local guides to explore the areas listed on each page.",
+        "Details and availability may change. Contact the team to confirm current information, timing, and arrangements before making plans."
+      ],
+      "ctaLabel": "Browse Hyderabad area guides"
+    },
+    "approach": {
+      "eyebrow": "A SIMPLER WAY TO EXPLORE",
+      "title": "Browse with confidence.",
+      "text": "Useful details, clear next steps and room to make the choice that feels right.",
+      "items": [
+        {
+          "title": "Read the event",
+          "text": "Explore line-ups and the information shared on each individual page."
+        },
+        {
+          "title": "Choose your area",
+          "text": "Browse twelve Hyderabad neighbourhood guides and local context."
+        },
+        {
+          "title": "Ask directly",
+          "text": "Reach out to clarify details, timing and current availability."
+        }
+      ]
+    },
+    "secondary": {
+      "eyebrow": "MORE TO DISCOVER",
+      "title": "A wider point of view",
+      "text": "Explore more of the directory, with a dedicated page for every event.",
+      "linkLabel": "Explore directory"
+    },
+    "categories": {
+      "eyebrow": "EXPLORE BY INTEREST",
+      "titleLine1": "Find your",
+      "titleEm": "own starting point.",
+      "text": "Browse event groupings and social occasion information, all in one place.",
+      "linkLabel": "Explore the directory",
+      "items": [
+        "Live music & gigs",
+        "Tech & startup meetups",
+        "Food walks & pop-ups",
+        "Outdoors & treks",
+        "Social occasions",
+        "Dining & city outings"
+      ]
+    },
+    "services": {
+      "eyebrow": "EVENTS, THOUGHTFULLY PLANNED",
+      "title": "For moments that matter.",
+      "text": "Explore information about events for social occasions and personal plans. Discuss expectations and arrangements in advance.",
+      "items": [
+        {
+          "code": "A1",
+          "title": "Event discovery",
+          "text": "Ask about suitable options and current arrangements."
+        },
+        {
+          "code": "A2",
+          "title": "Dining & social outings",
+          "text": "Ask about suitable options and current arrangements."
+        },
+        {
+          "code": "A3",
+          "title": "City visits & sightseeing",
+          "text": "Ask about suitable options and current arrangements."
+        },
+        {
+          "code": "A4",
+          "title": "Parties & celebrations",
+          "text": "Ask about suitable options and current arrangements."
+        },
+        {
+          "code": "A5",
+          "title": "Formal events & dinners",
+          "text": "Ask about suitable options and current arrangements."
+        },
+        {
+          "code": "A6",
+          "title": "Plans shaped around you",
+          "text": "Ask about suitable options and current arrangements."
+        }
+      ]
+    },
+    "locations": {
+      "eyebrow": "A SENSE OF PLACE",
+      "title": "Hyderabad, by neighbourhood",
+      "text": "Browse local guides for areas across the city and find the details relevant to your plans.",
+      "linkLabel": "All locations"
+    },
+    "faq": {
+      "eyebrow": "HYDERABAD MEET FAQ",
+      "titleLine1": "Questions about",
+      "titleEm": "events & enquiries.",
+      "text": "Find clear answers about the directory, areas, pricing, and contact options.",
+      "linkLabel": "Contact Hyderabad Meet",
+      "items": [
+        {
+          "q": "What does Hyderabad Meet include?",
+          "a": "Hyderabad Meet is a directory of city events and meetups, Hyderabad neighborhood guides, indicative listing prices for organisers, and enquiry contact options."
+        },
+        {
+          "q": "Are events independently verified?",
+          "a": "Hyderabad Meet does not claim independent verification for every event. Review the information on each page and ask the team to confirm details before making plans."
+        },
+        {
+          "q": "How can I ask about event availability?",
+          "a": "Contact Hyderabad Meet by WhatsApp or phone to ask about current event details, availability, timing, and arrangements. Availability may change."
+        },
+        {
+          "q": "Which Hyderabad areas are covered?",
+          "a": "The directory has guides for Banjara Hills, Jubilee Hills, Hitech City, Gachibowli, Madhapur, Kondapur, Begumpet, Somajiguda, Secunderabad, Kukatpally, Manikonda, and Uppal."
+        },
+        {
+          "q": "Where can I find pricing information?",
+          "a": "The pricing page shows indicative listing tiers for event organisers. Contact Hyderabad Meet to confirm current options, availability, timing, and applicable terms."
+        },
+        {
+          "q": "How do I contact Hyderabad Meet?",
+          "a": "Use the contact page to reach Hyderabad Meet by WhatsApp or phone for event, neighborhood, or pricing enquiries."
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "slug": "winter-music-night",
+      "title": "Winter Music Night",
+      "category": "Live music",
+      "date": "14 Dec",
+      "area": "banjara-hills",
+      "entry": "₹299 entry",
+      "image": "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=3840&q=75",
+      "style": "an evening of local bands and singer-songwriters"
+    },
+    {
+      "slug": "startup-breakfast",
+      "title": "Startup Breakfast",
+      "category": "Tech meetup",
+      "date": "18 Dec",
+      "area": "madhapur",
+      "entry": "Free entry",
+      "image": "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=3840&q=75",
+      "style": "an early-morning conversation for founders, builders and the curious"
+    },
+    {
+      "slug": "lakeside-sunrise-walk",
+      "title": "Lakeside Sunrise Walk",
+      "category": "Outdoors",
+      "date": "21 Dec",
+      "area": "hitech-city",
+      "entry": "Free entry",
+      "image": "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=3840&q=75",
+      "style": "an unhurried sunrise walk around Durgam Cheruvu"
+    },
+    {
+      "slug": "biryani-food-trail",
+      "title": "Biryani Food Trail",
+      "category": "Food walk",
+      "date": "22 Dec",
+      "area": "banjara-hills",
+      "entry": "₹499 per person",
+      "image": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=3840&q=75",
+      "style": "a guided evening tasting through some of the city’s best-loved kitchens"
+    },
+    {
+      "slug": "jubilee-sketch-club",
+      "title": "Jubilee Sketch Club",
+      "category": "Arts & workshops",
+      "date": "28 Dec",
+      "area": "jubilee-hills",
+      "entry": "₹199 entry",
+      "image": "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=3840&q=75",
+      "style": "a relaxed outdoor sketching session for every skill level"
+    },
+    {
+      "slug": "weekend-cycling-loop",
+      "title": "Weekend Cycling Loop",
+      "category": "Sports & fitness",
+      "date": "29 Dec",
+      "area": "gachibowli",
+      "entry": "Free entry",
+      "image": "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=3840&q=75",
+      "style": "a steady-paced group ride on the Financial District roads before the traffic"
+    },
+    {
+      "slug": "indie-unplugged",
+      "title": "Indie Unplugged",
+      "category": "Featured event",
+      "date": "04 Jan",
+      "area": "jubilee-hills",
+      "entry": "₹349 entry",
+      "image": "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=3840&q=75",
+      "style": "an intimate acoustic set from Hyderabad’s independent artists"
+    },
+    {
+      "slug": "sunday-social",
+      "title": "Sunday Social",
+      "category": "Featured event",
+      "date": "05 Jan",
+      "area": "madhapur",
+      "entry": "Free entry",
+      "image": "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=3840&q=75",
+      "style": "an easy-going afternoon for meeting new people in the city"
+    },
+    {
+      "slug": "rooftop-new-year",
+      "title": "Rooftop New Year",
+      "category": "Headline event",
+      "date": "31 Dec",
+      "area": "banjara-hills",
+      "entry": "₹999 entry",
+      "tag": "LIMITED PASSES",
+      "image": "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=3840&q=75",
+      "style": "a rooftop countdown with live sets and the city lights below"
+    },
+    {
+      "slug": "product-builders",
+      "title": "Product Builders",
+      "category": "Featured event",
+      "date": "10 Jan",
+      "area": "kondapur",
+      "entry": "Free entry",
+      "image": "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=3840&q=75",
+      "style": "short talks and open demos from people building products in Hyderabad"
+    },
+    {
+      "slug": "ananthagiri-hills-trek",
+      "title": "Ananthagiri Trek",
+      "category": "Headline event",
+      "date": "11 Jan",
+      "area": "jubilee-hills",
+      "entry": "₹799 per person",
+      "tag": "LIMITED SEATS",
+      "image": "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=3840&q=75",
+      "style": "a full-day guided trip out to the Ananthagiri Hills, with transport from the city"
+    },
+    {
+      "slug": "cafe-book-club",
+      "title": "Café Book Club",
+      "category": "Featured event",
+      "date": "12 Jan",
+      "area": "gachibowli",
+      "entry": "Free entry",
+      "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=3840&q=75",
+      "style": "a friendly monthly book discussion over coffee"
+    },
+    {
+      "slug": "design-workshop",
+      "title": "Design Workshop",
+      "category": "Workshop",
+      "date": "17 Jan",
+      "area": "hitech-city",
+      "entry": "₹399 entry",
+      "image": "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=3840&q=75",
+      "style": "a hands-on afternoon of design exercises and portfolio feedback"
+    },
+    {
+      "slug": "madhapur-supper-club",
+      "title": "Supper Club",
+      "category": "Food & dining",
+      "date": "18 Jan",
+      "area": "madhapur",
+      "entry": "₹1,199 per person",
+      "image": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=3840&q=75",
+      "style": "a long-table dinner with a seasonal menu from a local kitchen"
+    },
+    {
+      "slug": "open-mic-night",
+      "title": "Open Mic Night",
+      "category": "Comedy",
+      "date": "24 Jan",
+      "area": "jubilee-hills",
+      "entry": "₹199 entry",
+      "image": "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=3840&q=75",
+      "style": "a lively evening of new stand-up, poetry and music"
+    },
+    {
+      "slug": "deccan-rock-fest",
+      "title": "Deccan Rock Fest",
+      "category": "Live music",
+      "date": "25 Jan",
+      "area": "banjara-hills",
+      "entry": "₹599 entry",
+      "image": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=3840&q=75",
+      "style": "a full evening of rock bands on one big stage"
+    }
+  ],
+  "areas": [
+    {
+      "slug": "banjara-hills",
+      "name": "Banjara Hills",
+      "short": "Arts, dining, and central-west Hyderabad",
+      "story": "KBR National Park sits across the Banjara Hills and Jubilee Hills area and offers a striking green landmark amid the city. Around the neighbourhood, visitors find an established mix of restaurants, cafés, galleries and everyday retail, particularly along its numbered roads. These details can help with orientation; check current transport information when planning a journey.",
+      "nearby": [
+        "jubilee-hills",
+        "somajiguda",
+        "begumpet"
+      ]
+    },
+    {
+      "slug": "jubilee-hills",
+      "name": "Jubilee Hills",
+      "short": "A leafy west Hyderabad neighborhood",
+      "story": "Jubilee Hills is known for its leafy residential roads, along with a busy stretch of cafés, restaurants and small venues. KBR National Park runs along its eastern edge, and Jubilee Hills Check Post metro station is close by. Evenings are popular here, so allow extra time for traffic.",
+      "nearby": [
+        "banjara-hills",
+        "madhapur",
+        "hitech-city"
+      ]
+    },
+    {
+      "slug": "hitech-city",
+      "name": "Hitech City",
+      "short": "Hyderabad’s technology and business district",
+      "story": "Hitech City is the heart of Hyderabad’s technology sector, with office campuses, conference spaces and a growing restaurant scene. Durgam Cheruvu lake and its cable bridge sit nearby, and the area is served by the metro. Weekday rush hours are busy, so plan around office traffic.",
+      "nearby": [
+        "madhapur",
+        "kondapur",
+        "gachibowli"
+      ]
+    },
+    {
+      "slug": "gachibowli",
+      "name": "Gachibowli",
+      "short": "A west Hyderabad business hub",
+      "story": "Gachibowli combines the Financial District’s offices with sports venues, campuses and new residential towers. Wide roads make it a popular starting point for early-morning rides and runs. Events here often run in the evenings, after the working day.",
+      "nearby": [
+        "hitech-city",
+        "kondapur",
+        "manikonda"
+      ]
+    },
+    {
+      "slug": "madhapur",
+      "name": "Madhapur",
+      "short": "Between the business district and city life",
+      "story": "Madhapur sits between Hitech City and Jubilee Hills, with a dense mix of cafés, restaurants and co-working spaces. Shilparamam, the arts and crafts village, is close by, as is Durgam Cheruvu. It is one of the easiest places in west Hyderabad to meet after work.",
+      "nearby": [
+        "hitech-city",
+        "jubilee-hills",
+        "kondapur"
+      ]
+    },
+    {
+      "slug": "kondapur",
+      "name": "Kondapur",
+      "short": "A connected residential district",
+      "story": "Kondapur is a well-connected residential district close to Hitech City and Gachibowli. Its main roads are lined with restaurants and everyday shops, and the Botanical Garden offers green space nearby. Smaller meetups and talks often find a home here.",
+      "nearby": [
+        "hitech-city",
+        "gachibowli",
+        "madhapur"
+      ]
+    },
+    {
+      "slug": "begumpet",
+      "name": "Begumpet",
+      "short": "North-central Hyderabad",
+      "story": "Begumpet sits between central Hyderabad and Secunderabad, with established hotels, offices and the old Begumpet airport. It is well served by the metro and main roads, which makes it a convenient meeting point for both cities.",
+      "nearby": [
+        "somajiguda",
+        "secunderabad",
+        "banjara-hills"
+      ]
+    },
+    {
+      "slug": "somajiguda",
+      "name": "Somajiguda",
+      "short": "A central Hyderabad address",
+      "story": "Somajiguda is a central address close to Punjagutta, Khairatabad and Raj Bhavan Road. Hotels, shopping and offices keep the area busy, and Hussain Sagar is a short drive away.",
+      "nearby": [
+        "banjara-hills",
+        "begumpet",
+        "secunderabad"
+      ]
+    },
+    {
+      "slug": "secunderabad",
+      "name": "Secunderabad",
+      "short": "North Hyderabad and the twin city",
+      "story": "Secunderabad is Hyderabad’s twin city, with its own historic cantonment, markets and the main railway station. Large open grounds here host fairs and public events through the year.",
+      "nearby": [
+        "begumpet",
+        "somajiguda",
+        "uppal"
+      ]
+    },
+    {
+      "slug": "kukatpally",
+      "name": "Kukatpally",
+      "short": "A busy residential and retail hub",
+      "story": "Kukatpally is one of Hyderabad’s largest residential areas, with malls, markets and plenty of restaurants. Metro stations along the corridor make it straightforward to reach from across the city.",
+      "nearby": [
+        "kondapur",
+        "hitech-city",
+        "begumpet"
+      ]
+    },
+    {
+      "slug": "manikonda",
+      "name": "Manikonda",
+      "short": "A growing west Hyderabad district",
+      "story": "Manikonda is a fast-growing residential district close to Gachibowli and the Financial District. New cafés and community spaces have opened as the area has grown.",
+      "nearby": [
+        "gachibowli",
+        "kondapur",
+        "hitech-city"
+      ]
+    },
+    {
+      "slug": "uppal",
+      "name": "Uppal",
+      "short": "East Hyderabad",
+      "story": "Uppal is a major east Hyderabad neighbourhood, best known for its international cricket stadium. It is connected by the metro and is a practical base for events on the eastern side of the city.",
+      "nearby": [
+        "secunderabad",
+        "begumpet",
+        "somajiguda"
+      ]
+    }
+  ],
+  "pages": {
+    "events": {
+      "title": "Hyderabad Events & Meetups | Hyderabad Meet",
+      "eyebrow": "HYDERABAD MEET / EVENT DIRECTORY",
+      "heading": "Hyderabad Events & Meetups",
+      "text": "Browse live music, meetups, workshops and food trails in Hyderabad. Each event has a description, a listed area, and an enquiry path; contact Hyderabad Meet to confirm current details and availability.",
+      "listEyebrow": "EVENT LISTINGS",
+      "listHeading": "Meet the directory",
+      "listText": "Each event has an individual page with its public description, Hyderabad area, and a direct enquiry option."
+    },
+    "eventDetail": {
+      "headingEm": "Event in Hyderabad",
+      "notesEyebrow": "A CLOSER LOOK",
+      "notesLine1": "An event to explore",
+      "notesEm": "at your own pace.",
+      "ctaLabel": "Enquire about this event",
+      "small": "Confirm availability and arrangements directly before making plans.",
+      "relatedEyebrow": "KEEP EXPLORING",
+      "relatedHeading": "More events",
+      "relatedLink": "Full event directory"
+    },
+    "areas": {
+      "title": "Hyderabad Events by Area | Hyderabad Meet",
+      "heading": "Hyderabad Events by Area",
+      "text": "Find the neighborhood guides connected to Hyderabad Meet events. Browse Banjara Hills, Jubilee Hills, Hitech City, Gachibowli, Madhapur, Kondapur, and six more areas, then check each event’s listed location.",
+      "listHeading": "Hyderabad, mapped",
+      "listText": "Choose an area for local context, nearby events, and the right enquiry links."
+    },
+    "services": {
+      "title": "Hyderabad Event & Community Services | Hyderabad Meet",
+      "eyebrow": "EVENT & COMMUNITY INFORMATION / HYDERABAD",
+      "heading": "Hyderabad Event & Community Services",
+      "text": "Explore Hyderabad event information for dining, social outings, city visits, and celebrations. Options and availability depend on current arrangements, so confirm details directly.",
+      "gridEyebrow": "WAYS TO EXPLORE",
+      "gridLine1": "Social plans, with",
+      "gridEm": "the details in view.",
+      "items": [
+        {
+          "title": "Event discovery",
+          "text": "Review event listings and ask the team about current options and arrangements."
+        },
+        {
+          "title": "Dining and social outings",
+          "text": "Explore information for dining, cinema, and relaxed social plans in Hyderabad."
+        },
+        {
+          "title": "City visits and sightseeing",
+          "text": "Ask about possible outings around Hyderabad and confirm locations and timing in advance."
+        },
+        {
+          "title": "Parties and social events",
+          "text": "Review event information for celebrations and selected social occasions."
+        },
+        {
+          "title": "Formal events and dinners",
+          "text": "Discuss the event, expectations, schedule, and details before making plans."
+        },
+        {
+          "title": "Individual preferences",
+          "text": "Contact the team with questions about your plans, listed event areas, and current availability."
+        }
+      ],
+      "nextEyebrow": "A CLEAR NEXT STEP",
+      "nextHeading": "Start with an event.",
+      "nextText": "Browse the directory, check the event areas, and ask about current availability before confirming an arrangement.",
+      "nextPrimary": "Explore events",
+      "nextPricing": "View indicative pricing",
+      "nextAreas": "Browse Hyderabad areas"
+    },
+    "about": {
+      "title": "Hyderabad Events Directory | Hyderabad Meet",
+      "eyebrow": "ABOUT HYDERABAD MEET",
+      "heading": "Hyderabad Events Directory by Hyderabad Meet",
+      "text": "Hyderabad Meet is a directory for city events and meetups, local neighborhood guides, and enquiry information.",
+      "image": "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=3840&q=75",
+      "imageAlt": "People gathered under string lights at a Hyderabad community evening",
+      "storyEyebrow": "THE IDEA BEHIND THE DIRECTORY",
+      "storyLines": [
+        "Clear listings.",
+        "Local context."
+      ],
+      "storyEm": "Direct enquiries.",
+      "paragraphs": [
+        "Hyderabad Meet brings event listings together with guides to twelve Hyderabad neighborhoods. Each event page shows its published description and listed area.",
+        "Details and availability can change. Contact the team to confirm current information, timing, and arrangements before making plans. The directory does not claim independent verification for every event."
+      ],
+      "principlesEyebrow": "OUR PRINCIPLES",
+      "principlesHeading": "The details matter.",
+      "principles": [
+        {
+          "title": "Clear communication",
+          "text": "Useful information and direct ways to ask questions."
+        },
+        {
+          "title": "Privacy and respect",
+          "text": "A considered approach to enquiries and personal information."
+        },
+        {
+          "title": "A local perspective",
+          "text": "Guides to Hyderabad areas help visitors plan with context."
+        },
+        {
+          "title": "Event-led browsing",
+          "text": "Individual listings with their own pages and enquiry links."
+        }
+      ]
+    },
+    "pricing": {
+      "title": "Hyderabad Event Listing Pricing | Hyderabad Meet",
+      "eyebrow": "INDICATIVE EVENT LISTING PRICING",
+      "heading": "Hyderabad Event Listing Pricing",
+      "text": "See indicative pricing for listing an event on Hyderabad Meet. The listed tiers are references; contact Hyderabad Meet to confirm current options, availability, timing, and applicable terms.",
+      "gridEyebrow": "INDICATIVE LISTING TIERS",
+      "gridHeading": "An easy place to start",
+      "gridText": "The listed amounts are references from the directory. Confirm current pricing and terms directly before making plans.",
+      "tiers": [
+        {
+          "label": "01 / Community listing",
+          "name": "Standard",
+          "price": "₹0",
+          "unit": " per event",
+          "text": "A standard directory listing for free and community-run events."
+        },
+        {
+          "label": "02 / Featured placement",
+          "name": "Premium",
+          "price": "₹1,499",
+          "unit": " per event",
+          "text": "Placement in the home page edit, plus a highlighted event page."
+        },
+        {
+          "label": "03 / Headline partner",
+          "name": "Headline",
+          "price": "₹4,999",
+          "unit": " per event",
+          "text": "Top placement, a cover tag, and promotion across the site for a week."
+        }
+      ],
+      "noteLabel": "BEFORE YOU ENQUIRE",
+      "noteText": "Check event details · Ask about current availability · Clarify timing and terms · Review our",
+      "noteLink": "service information"
+    },
+    "contact": {
+      "title": "Hyderabad Event Enquiries | Hyderabad Meet",
+      "eyebrow": "CONTACT HYDERABAD MEET",
+      "heading": "Contact Hyderabad Meet for Event Enquiries",
+      "text": "Ask about an event, a Hyderabad neighborhood, listing pricing, or current availability. Use WhatsApp or call the team to confirm details.",
+      "sideEyebrow": "HERE WHEN YOU NEED US",
+      "sideHeading": "Reach the team.",
+      "sideText": "Choose the contact option that works for you. Include an event or neighborhood in your message so the team can respond with relevant details."
+    },
+    "legal": {
+      "terms": {
+        "title": "Terms & Conditions",
+        "intro": "This page explains information relating to the Hyderabad Meet website and its directory.",
+        "sections": [
+          {
+            "h": "Using this website",
+            "p": "The website provides event listings and local information about Hyderabad. Information may change over time. Contact the team to confirm current details before making plans."
+          },
+          {
+            "h": "Enquiries and personal information",
+            "p": "When contacting the team, share only information needed to respond to your enquiry. Basic site visits may be measured to understand website use."
+          },
+          {
+            "h": "Respectful use",
+            "p": "By using this website, you agree to use it lawfully and respectfully. The website is intended for adults aged 18 and over."
+          }
+        ]
+      },
+      "privacy": {
+        "title": "Privacy Policy",
+        "intro": "This page explains how Hyderabad Meet handles information shared through the website.",
+        "sections": [
+          {
+            "h": "What we collect",
+            "p": "Hyderabad Meet only receives the information you choose to send when you contact the team by WhatsApp or phone."
+          },
+          {
+            "h": "How it is used",
+            "p": "Information is used to respond to your enquiry or share event details. It is not sold to third parties."
+          },
+          {
+            "h": "Your choices",
+            "p": "You can ask the team to delete your enquiry history at any time by getting in touch."
+          }
+        ]
+      },
+      "disclaimer": {
+        "title": "Disclaimer",
+        "intro": "This page explains the limits of the information published on Hyderabad Meet.",
+        "sections": [
+          {
+            "h": "Event information",
+            "p": "Event details are provided by organisers and may change without notice. Always confirm timings, entry and venue before travelling."
+          },
+          {
+            "h": "Third-party venues",
+            "p": "Events take place at independent venues. Hyderabad Meet is not responsible for the conduct of venues or organisers."
+          },
+          {
+            "h": "Local guides",
+            "p": "Neighborhood guides are for general orientation only. Check current transport information when planning a journey."
+          }
+        ]
+      }
+    }
+  }
+}

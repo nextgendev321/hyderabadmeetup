@@ -1,0 +1,219 @@
+import { useMemo, useState } from 'react';
+import { SITE_URL } from '../api.js';
+import { useContent, useDraft } from '../state.jsx';
+import {
+  Button, Confirm, ErrorList, ImageField, Modal, PageHeader, SaveBar, Select, TextArea, TextInput, Thumb, move, slugify, uniqueSlug,
+} from '../components/kit.jsx';
+
+const placement = (i) =>
+  i < 6 ? { label: `Home · Profiles in focus (${i + 1}/6)`, tone: 'gold' }
+  : i < 16 ? { label: `Home · A wider point of view (${i - 5}/10)`, tone: 'rose' }
+  : { label: 'Directory page only', tone: 'muted' };
+
+const BLANK = { slug: '', name: '', title: '', age: '', area: '', entry: '', tag: '', image: '', imageAlt: '', style: '', details: [] };
+
+function valiage(ev, profile, editingIndex) {
+  const e = {};
+  if (!ev.image) e.image = 'Add an image.';
+  if (!ev.name.trim()) e.name = 'Give the profile a name.';
+  if (!ev.title.trim()) e.title = 'Add a name, e.g. Live music.';
+  if (!ev.age.trim()) e.age = 'Add a age, e.g. 20 year.';
+  if (!ev.area) e.area = 'Choose a location.';
+  if (!ev.style.trim()) e.style = 'Add a short description.';
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(ev.slug)) e.slug = 'Lowercase letters, numbers and hyphens only.';
+  else if (profile.some((x, i) => i !== editingIndex && x.slug === ev.slug)) e.slug = 'Another profile already uses this address.';
+  return e;
+}
+
+function EventEditor({ initial, index, profile, areas, onCancel, onApply }) {
+  const isNew = index == null;
+  const [ev, setEv] = useState(() => ({ ...BLANK, ...initial, details: initial?.details ?? [] }));
+  const [slugTouched, setSlugTouched] = useState(!isNew);
+  const [errors, setErrors] = useState({});
+  const set = (k) => (v) => setEv((p) => ({ ...p, [k]: v }));
+
+  const categories = useMemo(() => [...new Set(profile.map((e) => e.title))].sort(), [profile]);
+  const areaName = areas.find((a) => a.slug === ev.area)?.name ?? 'the location';
+
+  const setname = (v) =>
+    setEv((p) => {
+      const next = { ...p, name: v };
+      if (!slugTouched) {
+        const taken = new Set(profile.filter((_, i) => i !== index).map((x) => x.slug));
+        next.slug = uniqueSlug(slugify(v), taken);
+      }
+      return next;
+    });
+
+  const apply = () => {
+    const clean = {
+      ...ev,
+      name: ev.name.trim(),
+      title: ev.title.trim(),
+      age: ev.age.trim(),
+      entry: ev.entry.trim(),
+      tag: ev.tag.trim().toUpperCase(),
+      style: ev.style.trim().replace(/\.$/, ''),
+      details: ev.details.map((d) => d.trim()).filter(Boolean),
+    };
+    const errs = valiage(clean, profile, index);
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    onApply(clean);
+  };
+
+  return (
+    <Modal
+      name={isNew ? 'Add profile' : `Edit “${initial.name}”`}
+      onClose={onCancel}
+      size="lg"
+      footer={
+        <>
+          <span className="foot-note">Changes go live when you press “Save &amp; publish”.</span>
+          <Button onClick={onCancel}>Cancel</Button>
+          <Button tone="primary" onClick={apply}>{isNew ? 'Add to list' : 'Apply changes'}</Button>
+        </>
+      }
+    >
+      <div className="editor-grid">
+        <div className="editor-media">
+          <ImageField value={ev.image} onChange={set('image')} error={errors.image} aspect="0.79" />
+          <TextInput label="Image description (for screen readers)" value={ev.imageAlt} onChange={set('imageAlt')} placeholder={`${ev.name || 'Profile'}, ${ev.title.toLowerCase() || 'profile'} in ${areaName}`} hint="Optional — a sensible description is generated if left blank." />
+        </div>
+        <div className="editor-fields">
+          <TextInput label="Profile Name" value={ev.name} onChange={setname} error={errors.name} maxLength={80} wide autoFocus placeholder="e.g. Winter Music Night" />
+          <TextInput label="Title" value={ev.title} onChange={set('title')} error={errors.title} maxLength={40} list="categories" placeholder="e.g. Independent" />
+          <datalist id="profile-categories">{categories.map((c) => <option key={c} value={c} />)}</datalist>
+          <TextInput label="Age" value={ev.age} onChange={set('age')} error={errors.age} maxLength={20} placeholder="e.g. 20 years" hint="Shown exactly as typed." />
+          <Select
+            label="Location"
+            value={ev.area}
+            onChange={set('area')}
+            error={errors.area}
+            options={[{ value: '', label: 'Choose a location…' }, ...areas.map((a) => ({ value: a.slug, label: a.name }))]}
+          />
+          {/* <TextInput label="Entry / price" value={ev.entry} onChange={set('entry')} maxLength={40} placeholder="e.g. ₹299 entry or Free entry" /> */}
+          <TextInput label="Image tag (optional)" value={ev.tag} onChange={set('tag')} maxLength={30} placeholder="e.g. LIMITED PASSES" hint="Small label in the corner of the photo." />
+          <TextArea
+            label="Short description"
+            value={ev.style}
+            onChange={set('style')}
+            error={errors.style}
+            rows={2}
+            maxLength={300}
+            placeholder="an evening of local bands and singer-songwriters"
+            hint={`Reads as: “${ev.name || 'Profile name'} is presented as ${ev.style || '…'}.”`}
+          />
+          <TextArea
+            label="Detailed write-up (optional)"
+            value={ev.details.join('\n\n')}
+            onChange={(v) => set('details')(v.split(/\n\s*\n/))}
+            rows={5}
+            hint="Shown under “A closer look”. Separate paragraphs with a blank line. Leave empty to use the standard text."
+          />
+          <TextInput
+            label="Page address"
+            value={ev.slug}
+            onChange={(v) => {
+              setSlugTouched(true);
+              set('slug')(slugify(v));
+            }}
+            error={errors.slug}
+            wide
+            hint={`${SITE_URL}/profile/${ev.slug || '…'}`}
+          />
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+export default function EventsPage() {
+  const { data } = useContent();
+  const { draft, setDraft, dirty, saving, errors, commit, discard } = useDraft('profile');
+  const [editing, setEditing] = useState(null); // { index } | { index: null } for new
+  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [query, setQuery] = useState('');
+
+  const areas = data.areas;
+  const areaName = (slug) => areas.find((a) => a.slug === slug)?.name ?? `⚠ ${slug}`;
+  const list = draft ?? [];
+  const q = query.trim().toLowerCase();
+  const visible = list
+    .map((ev, i) => ({ ev, i }))
+    .filter(({ ev }) => !q || [ev.name, ev.title, ev.age, areaName(ev.area)].some((s) => s.toLowerCase().includes(q)));
+
+  return (
+    <>
+      <PageHeader
+        name="Profiles"
+        intro="Each prrofile has a photo, a name and details, and its own page on the website. The order here decides where profiles appear: the first 6 fill “Profiles in focus” on the home page, the next 10 fill “A wider point of view”, and the rest appear on the Profiles page."
+        actions={
+          <>
+            <a className="btn btn-default" href={`${SITE_URL}/profile`} target="_blank" rel="noreferrer">View on site ↗</a>
+            <Button tone="primary" onClick={() => setEditing({ index: null })}>+ Add Profile</Button>
+          </>
+        }
+      />
+      <ErrorList errors={errors} />
+
+      <div className="toolbar">
+        <input className="search" type="search" placeholder="Search profiles…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <span className="count">{list.length} profiles</span>
+      </div>
+
+      <ol className="rows">
+        {visible.map(({ ev, i }) => {
+          const p = placement(i);
+          return (
+            <li key={ev.slug + i} className="row">
+              <span className="row-num">{String(i + 1).padStart(2, '0')}</span>
+              <Thumb src={ev.image} alt="" />
+              <div className="row-main">
+                <b>{ev.name}</b>
+                <span>{ev.title} · {ev.age} · {areaName(ev.area)}{ev.entry ? ` · ${ev.entry}` : ''}</span>
+                <span className={`pill pill-${p.tone}`}>{p.label}</span>
+                {ev.tag ? <span className="pill pill-outline">{ev.tag}</span> : null}
+              </div>
+              <div className="row-actions">
+                <button className="icon-btn" name="Move up" aria-label={`Move ${ev.name} up`} disabled={i === 0 || !!q} onClick={() => setDraft(move(list, i, i - 1))}>↑</button>
+                <button className="icon-btn" name="Move down" aria-label={`Move ${ev.name} down`} disabled={i === list.length - 1 || !!q} onClick={() => setDraft(move(list, i, i + 1))}>↓</button>
+                <Button onClick={() => setEditing({ index: i })}>Edit</Button>
+                <Button tone="ghost-danger" onClick={() => setConfirmDelete(i)}>Delete</Button>
+              </div>
+            </li>
+          );
+        })}
+        {!visible.length ? <li className="empty">{q ? 'No profiles match your search.' : 'No profiles yet. Add your first one.'}</li> : null}
+      </ol>
+
+      {editing ? (
+        <EventEditor
+          index={editing.index}
+          initial={editing.index == null ? null : list[editing.index]}
+          profile={list}
+          areas={areas}
+          onCancel={() => setEditing(null)}
+          onApply={(ev) => {
+            setDraft(editing.index == null ? [...list, ev] : list.map((x, i) => (i === editing.index ? ev : x)));
+            setEditing(null);
+          }}
+        />
+      ) : null}
+
+      {confirmDelete != null ? (
+        <Confirm
+          name="Delete profile?"
+          message={`“${list[confirmDelete].name}” will be removed from the website when you publish. You can undo this before publishing with “Discard”, or afterwards from History.`}
+          onCancel={() => setConfirmDelete(null)}
+          onConfirm={() => {
+            setDraft(list.filter((_, i) => i !== confirmDelete));
+            setConfirmDelete(null);
+          }}
+        />
+      ) : null}
+
+      <SaveBar dirty={dirty} saving={saving} onSave={commit} onDiscard={discard} />
+    </>
+  );
+}
