@@ -46,6 +46,10 @@ export async function processUpload(file) {
  * (always on Vercel), otherwise "/uploads/<name>" on this machine's disk.
  */
 export async function store(name, data) {
+  if (!config.blobToken && config.onVercel) {
+    // Vercel's disk is read-only: uploads need a Blob store connected to the project.
+    throw Object.assign(new Error('Photo uploads are not set up yet: connect a Vercel Blob store (BLOB_READ_WRITE_TOKEN) and redeploy.'), { status: 503 });
+  }
   if (config.blobToken) {
     const { put } = await import('@vercel/blob');
     const blob = await put(`uploads/${name}`, data, {

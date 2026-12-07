@@ -79,7 +79,13 @@ const originOf = (req) => config.publicUrl || `${req.protocol}://${req.get('host
 app.get('/api/health', async (_req, res) => {
   try {
     await whenReady();
-    res.json({ ok: true, database: 'connected' });
+    res.json({
+      ok: true,
+      database: 'connected',
+      uploads: config.blobToken ? 'vercel-blob' : config.onVercel ? 'not set up (BLOB_READ_WRITE_TOKEN missing)' : 'local disk',
+      // Names only (never values), to check what the hosting passes to the server.
+      blobSettingsSeen: Object.keys(process.env).filter((k) => k.startsWith('BLOB_')).sort(),
+    });
   } catch (err) {
     console.error('[health] database:', err);
     res.status(500).json({

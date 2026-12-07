@@ -101,7 +101,6 @@ const missing = [
   !config.admins.length && 'ADMIN_USERNAME and ADMIN_PASSWORD',
   // Serverless instances come and go: without a fixed secret every instance would sign admins out.
   onVercel && config.jwtSecretIsEphemeral && 'JWT_SECRET',
-  onVercel && !config.blobToken && 'BLOB_READ_WRITE_TOKEN',
 ].filter(Boolean);
 
 /**
