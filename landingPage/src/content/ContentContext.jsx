@@ -5,8 +5,8 @@ import { pad2, withProfileUrls } from '../lib/utils.js';
 const ContentContext = createContext(null);
 
 const API_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, '');
-/** How long to wait for the admin API before showing only what is bundled in the code. */
-const API_WAIT_MS = 2500;
+/** How long to wait for the admin API before showing only what is bundled in the code (it still swaps in when it arrives). */
+const API_WAIT_MS = 5000; // a cold-started serverless API (Vercel) can take a few seconds
 
 /**
  * Text comes from defaultContent.js, except the profiles, which the admin panel manages. The admin API returns:
@@ -14,10 +14,11 @@ const API_WAIT_MS = 2500;
  *   profiles — every profile, in order (empty/missing = the profiles in defaultContent.js)
  *   focus    — { heading, slugs } the home page's "Profiles in focus": its heading and the ids of up to 6 profiles
  */
-function withAdminContent(base, { photos, focus, profiles } = {}) {
+export function withAdminContent(base, { photos, focus, profiles } = {}) {
   if (!photos || typeof photos !== 'object') photos = {};
   const pick = (key, original) => (typeof photos[key] === 'string' && photos[key] ? photos[key] : original);
-  const all = Array.isArray(profiles) && profiles.length
+  // The code's profiles are only a fallback for when the admin API can't be reached (profiles missing).
+  const all = Array.isArray(profiles)
     ? profiles
     : base.events.map((e) => ({ ...e, image: pick(`events.${e.slug}`, e.image) }));
   const bySlug = new Map(all.map((p) => [p.slug, p]));
