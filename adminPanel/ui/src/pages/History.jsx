@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { useContent, useToast } from '../state.jsx';
 import { Button, Confirm, PageHeader } from '../components/kit.jsx';
 
-const LABELS = { photos: 'Before saving photos', focus: 'Before saving “Profiles in focus”', profiles: 'Before saving profiles', 'profiles-reset': 'Before switching profiles back to the code’s list', 'focus-setup': 'Before moving “Profiles in focus” to the admin panel', restore: 'Before restoring a version', reset: 'Before resetting to original photos', migration: 'Before an automatic update of the saved content' };
+const LABELS = { photos: 'Before saving photos', focus: 'Before saving “Profiles in focus”', profiles: 'Before saving profiles', 'profiles-reset': 'Before switching profiles back to the code’s list', 'focus-setup': 'Before moving “Profiles in focus” to the admin panel', restore: 'Before restoring a version', reset: 'Before resetting to original photos', migration: 'Before an automatic update of the saved content', 'uploads-to-blob': 'Before moving uploaded photos to Vercel Blob' };
 
 export default function HistoryPage() {
   const { restore, reset, version, updatedAt } = useContent();

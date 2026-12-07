@@ -76,6 +76,26 @@ export function Button({ tone = 'default', children, ...rest }) {
   );
 }
 
+/** Hosting (Vercel) refuses request bodies over 4.5 MB, so bigger photos are shrunk in the browser first. */
+const SEND_LIMIT = 4 * 1024 * 1024;
+const MAX_EDGE = 2400; // the server's own limit (server/upload.js)
+
+async function shrinkForUpload(file) {
+  if (file.size <= SEND_LIMIT || typeof createImageBitmap !== 'function') return file;
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  for (const quality of [0.92, 0.85, 0.75]) {
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+    if (blob && blob.size <= SEND_LIMIT) return new File([blob], file.name.replace(/\.\w+$/, '') + '.webp', { type: blob.type });
+  }
+  throw new Error('This photo is too large to upload. Try a smaller one.');
+}
+
 /** Upload (click or drag & drop) or paste a URL. Shows a live preview. */
 export function ImageField({ label = 'Image', hint, value, onChange, error, aspect = '4 / 5' }) {
   const toast = useToast();
@@ -92,7 +112,7 @@ export function ImageField({ label = 'Image', hint, value, onChange, error, aspe
     if (!file.type.startsWith('image/')) return toast('That file is not an image.', 'error');
     setBusy(true);
     try {
-      const r = await api.upload(file);
+      const r = await api.upload(await shrinkForUpload(file));
       onChange(r.url);
       toast(`Image uploaded (${r.width}×${r.height}, ${Math.round(r.bytes / 1024)} KB).`);
     } catch (e) {

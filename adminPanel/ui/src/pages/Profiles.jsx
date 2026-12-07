@@ -320,6 +320,7 @@ export default function ProfilesPage() {
           areas={areas}
           categories={categories}
           title={editing.copyOf ? `Duplicate “${draft.profiles.find((p) => p.slug === editing.copyOf)?.title}”` : undefined}
+          alsoPublishes={dirty}
           onCancel={() => setEditing(null)}
           onApply={applyEdit}
         />
@@ -328,7 +329,7 @@ export default function ProfilesPage() {
       {confirmRemove ? (
         <Confirm
           title="Remove this profile?"
-          message={`“${draft.profiles.find((p) => p.slug === confirmRemove)?.title}” and its page are removed from the website straight away. You can bring it back from History.`}
+          message={`“${draft.profiles.find((p) => p.slug === confirmRemove)?.title}” and its page are removed from the website straight away${dirty ? ', together with your other unsaved changes on this page' : ''}. You can bring it back from History.`}
           confirmLabel="Remove"
           onCancel={() => setConfirmRemove(null)}
           onConfirm={() => remove(confirmRemove)}

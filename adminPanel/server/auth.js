@@ -7,15 +7,25 @@ const TTL_SECONDS = 12 * 60 * 60;
 
 const digest = (s) => crypto.createHash('sha256').update(String(s)).digest();
 
-/** Constant-time comparison so response timing doesn't leak how much of a guess was right. */
+/**
+ * The account matching these credentials, or null. Every account is compared in constant time,
+ * so response timing doesn't leak which usernames exist or how close a guess was.
+ */
 export function checkCredentials(username, password) {
-  const userOk = crypto.timingSafeEqual(digest(username), digest(config.adminUser));
-  const passOk = crypto.timingSafeEqual(digest(password), digest(config.adminPass));
-  return userOk && passOk;
+  let found = null;
+  for (const a of config.admins) {
+    const userOk = crypto.timingSafeEqual(digest(String(username).trim().toLowerCase()), digest(a.username.toLowerCase()));
+    const passOk = crypto.timingSafeEqual(digest(password), digest(a.password));
+    if (userOk && passOk && !found) found = a;
+  }
+  return found;
 }
 
-export function issueSession(res, username) {
-  const token = jwt.sign({ sub: username }, config.jwtSecret, { expiresIn: TTL_SECONDS });
+/** Changes whenever the account's password does, so changing a password ends that account's existing sessions. */
+const fingerprint = (a) => crypto.createHmac('sha256', config.jwtSecret).update(`${a.username}\n${a.password}`).digest('hex').slice(0, 32);
+
+export function issueSession(res, account) {
+  const token = jwt.sign({ sub: account.username, pv: fingerprint(account) }, config.jwtSecret, { expiresIn: TTL_SECONDS });
   res.cookie(COOKIE, token, {
     httpOnly: true,
     sameSite: 'strict',
@@ -33,7 +43,10 @@ export function readSession(req) {
   const token = req.cookies?.[COOKIE];
   if (!token) return null;
   try {
-    return jwt.verify(token, config.jwtSecret);
+    const s = jwt.verify(token, config.jwtSecret);
+    // The account must still exist with the same password.
+    const account = config.admins.find((a) => a.username === s.sub);
+    return account && s.pv === fingerprint(account) ? s : null;
   } catch {
     return null;
   }

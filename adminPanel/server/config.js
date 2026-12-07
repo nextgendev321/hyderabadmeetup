@@ -28,7 +28,9 @@ const pick = (...keys) => {
   return undefined;
 };
 
-const isProd = process.env.NODE_ENV === 'production';
+/** Running as a Vercel serverless function (see ../api/index.js and ../vercel.json). */
+const onVercel = Boolean(process.env.VERCEL);
+const isProd = process.env.NODE_ENV === 'production' || onVercel;
 
 /**
  * DB_URI may carry its own credentials, but when `username`/`password` are set in .env
@@ -38,8 +40,9 @@ const isProd = process.env.NODE_ENV === 'production';
 function buildDbUri() {
   const uri = pick('DB_URI', 'MONGO_URI'); // MONGO_URI accepted as an alias
   if (!uri || process.env.DB_URI) return uri;
-  const user = fileEnv.username;
-  const pass = fileEnv.password;
+  // In .env: `username`/`password`. As environment variables (e.g. on Vercel): DB_USER/DB_PASSWORD.
+  const user = fileEnv.username ?? pick('DB_USER');
+  const pass = fileEnv.password ?? pick('DB_PASSWORD');
   if (!user || !pass) return uri;
   try {
     const u = new URL(uri);
@@ -51,36 +54,70 @@ function buildDbUri() {
   }
 }
 
+/**
+ * Admin accounts: ADMIN_USERNAME + ADMIN_PASSWORD is the first; add more with
+ * ADMIN_USERNAME_2 + ADMIN_PASSWORD_2, ADMIN_USERNAME_3 + ADMIN_PASSWORD_3 … up to _9.
+ * To change a password, change its setting and restart (or redeploy): that account is signed out everywhere.
+ */
+function adminAccounts() {
+  const out = [];
+  for (let n = 1; n <= 9; n += 1) {
+    const suffix = n === 1 ? '' : `_${n}`;
+    const userKey = `ADMIN_USERNAME${suffix}`;
+    const passKey = `ADMIN_PASSWORD${suffix}`;
+    const username = pick(userKey)?.trim();
+    const password = pick(passKey);
+    if (username || password) out.push({ username, password, userKey, passKey });
+  }
+  return out;
+}
+
 export const config = {
   isProd,
+  onVercel,
   port: Number(pick('PORT') ?? 4000),
   dbUri: buildDbUri(),
   dbName: pick('DB_NAME') ?? 'hyderabadmeet',
-  // Admin panel sign-in — deliberately separate from the database credentials.
-  adminUser: pick('ADMIN_USERNAME'),
-  adminPass: pick('ADMIN_PASSWORD'),
+  // Admin panel sign-in — deliberately separate from the database credentials. See adminAccounts() below.
+  admins: adminAccounts(),
   // A fixed JWT_SECRET keeps admins signed in across restarts; otherwise a random one is used.
   jwtSecret: pick('JWT_SECRET') ?? crypto.randomBytes(32).toString('hex'),
   jwtSecretIsEphemeral: !pick('JWT_SECRET'),
   // Public origin of this API, used to turn /uploads/… paths into absolute URLs.
   publicUrl: (pick('PUBLIC_URL') ?? '').replace(/\/$/, ''),
-  corsOrigins: (pick('CORS_ORIGINS') ?? 'http://localhost:5180').split(',').map((s) => s.trim()).filter(Boolean),
+  // Browsers send the Origin without a trailing slash or path, so "https://site.app/" is reduced to "https://site.app".
+  corsOrigins: (pick('CORS_ORIGINS') ?? 'http://localhost:5180')
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
   uploadsDir: path.join(ROOT, 'uploads'),
+  // With a Vercel Blob token, uploads are stored in Vercel Blob (required on Vercel: its disk is read-only).
+  blobToken: pick('BLOB_READ_WRITE_TOKEN'),
   uiDist: path.join(ROOT, 'dist'),
 };
 
 const missing = [
-  !config.dbUri && 'DB_URI',
-  !config.adminUser && 'ADMIN_USERNAME',
-  !config.adminPass && 'ADMIN_PASSWORD',
+  !config.dbUri && 'MONGO_URI',
+  !config.admins.length && 'ADMIN_USERNAME and ADMIN_PASSWORD',
+  // Serverless instances come and go: without a fixed secret every instance would sign admins out.
+  onVercel && config.jwtSecretIsEphemeral && 'JWT_SECRET',
+  onVercel && !config.blobToken && 'BLOB_READ_WRITE_TOKEN',
 ].filter(Boolean);
-if (config.adminPass && config.adminPass.length < 12) {
-  console.error('[config] ADMIN_PASSWORD must be at least 12 characters.');
+
+/** A broken setup stops the local server; on Vercel it fails each request with the reason in the function logs. */
+function fail(message) {
+  console.error(`[config] ${message}`);
+  if (onVercel) throw new Error(message);
   process.exit(1);
 }
+for (const a of config.admins) {
+  if (!a.username || !a.password) fail(`Set both ${a.userKey} and ${a.passKey} (or neither).`);
+  if (a.password.length < 12) fail(`${a.passKey} must be at least 12 characters.`);
+}
+const names = config.admins.map((a) => a.username.toLowerCase());
+if (new Set(names).size !== names.length) fail('Two admin accounts have the same username.');
 if (missing.length) {
-  console.error(`[config] Missing required setting(s) in adminPanel/.env: ${missing.join(', ')}`);
-  process.exit(1);
+  fail(`Missing required setting(s) ${onVercel ? "in the Vercel project's Environment Variables" : 'in adminPanel/.env'}: ${missing.join(', ')}`);
 }
 
-fs.mkdirSync(config.uploadsDir, { recursive: true });
+if (!config.blobToken) fs.mkdirSync(config.uploadsDir, { recursive: true });

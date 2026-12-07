@@ -38,7 +38,12 @@ export async function connectDb() {
 export async function getContent() {
   let doc = await Content.findById(SITE_ID).lean();
   if (!doc) {
-    doc = (await Content.create({ _id: SITE_ID, data: await upgrade({ photos: {} }), version: 1 })).toObject();
+    try {
+      doc = (await Content.create({ _id: SITE_ID, data: await upgrade({ photos: {} }), version: 1 })).toObject();
+    } catch (err) {
+      if (err?.code !== 11000) throw err;
+      doc = await Content.findById(SITE_ID).lean(); // another request (or serverless instance) created it first
+    }
   } else if (!isCurrent(doc.data)) {
     // One-time conversion of an older document (e.g. profiles still in the code). The old document is kept in History.
     const data = await upgrade(doc.data);

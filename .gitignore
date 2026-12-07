@@ -4,5 +4,6 @@ dist/
 .env.*
 !.env.example
 !landingPage/.env.development
+!landingPage/.env.production
 .playwright-mcp/
 adminPanel/uploads/

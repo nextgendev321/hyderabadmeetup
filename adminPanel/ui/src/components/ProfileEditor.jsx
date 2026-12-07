@@ -4,6 +4,8 @@ import { ImageField, Modal, Select, TextArea, TextInput, slugify, uniqueSlug } f
 
 /** Keep in step with MIN_AGE in server/schemas.js. */
 export const MIN_AGE = 18;
+/** Keep in step with profileSchema.details in server/schemas.js. */
+const MAX_PARAGRAPHS = 6;
 export const BLANK_PROFILE = { slug: '', title: '', category: '', date: '', area: '', entry: '', tag: '', image: '', imageAlt: '', style: '', details: [] };
 
 const ageOf = (date) => Number(String(date ?? '').match(/\d+/)?.[0]);
@@ -17,6 +19,8 @@ export function validateProfile(p, taken) {
   else if (!(ageOf(p.date) >= MIN_AGE && ageOf(p.date) < 100)) e.date = `Must be an age of ${MIN_AGE} or over, e.g. 21 Year.`;
   if (!p.area) e.area = 'Choose a location.';
   if (!p.style) e.style = 'Add a short description.';
+  if (p.details.length > MAX_PARAGRAPHS) e.details = `Use at most ${MAX_PARAGRAPHS} paragraphs (there are ${p.details.length}).`;
+  else if (p.details.some((d) => d.length > 1500)) e.details = 'Keep each paragraph under 1500 characters.';
   if (!p.slug) e.slug = 'Use at least one letter or number in the name.';
   else if (taken.has(p.slug)) e.slug = 'Another profile already uses this id. Try a slightly different name.';
   return e;
@@ -26,7 +30,7 @@ export function validateProfile(p, taken) {
  * Add or edit one profile. `taken` = ids used by every other profile on the site.
  * `onApply(profile)` publishes it and returns a promise; the editor stays open (showing the error) if that fails.
  */
-export default function ProfileEditor({ initial, taken, areas, categories, title, onCancel, onApply }) {
+export default function ProfileEditor({ initial, taken, areas, categories, title, alsoPublishes, onCancel, onApply }) {
   const isNew = !initial?.slug;
   const [p, setP] = useState(() => ({ ...BLANK_PROFILE, ...initial, details: initial?.details ?? [] }));
   const [errors, setErrors] = useState({});
@@ -71,7 +75,7 @@ export default function ProfileEditor({ initial, taken, areas, categories, title
       size="lg"
       footer={
         <>
-          {failed ? <span className="foot-note field-error" role="alert">Not saved: {failed}</span> : <span className="foot-note">Saving puts this on the website straight away.</span>}
+          {failed ? <span className="foot-note field-error" role="alert">Not saved: {failed}</span> : <span className="foot-note">{alsoPublishes ? 'Saving puts this — and your other unsaved changes on this page — on the website straight away.' : 'Saving puts this on the website straight away.'}</span>}
           <button type="button" className="btn btn-default" onClick={onCancel} disabled={busy}>Cancel</button>
           <button type="button" className="btn btn-primary" onClick={apply} disabled={busy}>{busy ? 'Publishing…' : 'Save & publish'}</button>
         </>
@@ -133,6 +137,7 @@ export default function ProfileEditor({ initial, taken, areas, categories, title
             label="Detailed write-up (optional)"
             value={p.details.join('\n\n')}
             onChange={(v) => set('details')(v.split(/\n\s*\n/))}
+            error={errors.details}
             rows={5}
             hint="Shown on the profile's page under “A closer look”. Separate paragraphs with a blank line (up to 6)."
           />

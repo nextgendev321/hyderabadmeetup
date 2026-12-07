@@ -45,6 +45,13 @@ See `.env.example`.
 
 Locations and all other text are edited in `defaultContent.js`. Its `events` are only the starting profile list (copied into the database on first run) and what the site shows if the admin API can't be reached. Profile URLs are built from the profile name (`Anika Reddy` → `/profiles/anika-reddy`, see `withProfileUrls` in `landingPage/src/lib/utils.js`); a profile's `slug` is its fixed id.
 
+## Admin accounts and passwords
+
+- Accounts come from settings: `ADMIN_USERNAME` + `ADMIN_PASSWORD`, plus optional `ADMIN_USERNAME_2` + `ADMIN_PASSWORD_2` … up to `_9`. Passwords need 12+ characters; usernames are not case-sensitive. History shows which account made each change.
+- **Change a password:** edit the `ADMIN_PASSWORD…` value (locally in `adminPanel/.env`, then restart the API; on Vercel in Settings → Environment Variables, then redeploy). The account is signed out everywhere; others stay signed in.
+- **Remove an account:** delete its two settings and restart/redeploy — its sessions end immediately.
+- Changing `JWT_SECRET` signs out every account.
+
 ## How it works
 
 - The database holds one document: `{ photos: { "<slot>": "<url>" }, profiles: [ … ], focus: { heading, slugs } }`. A photo slot is `home.hero`, `home.experience` or `pages.about`; a missing slot means “use the photo in the code”. `focus.slugs` are the ids of the (up to 6) home-page profiles, in order. Older documents are converted on startup (`server/profiles.js`); the old document stays in History.
@@ -57,4 +64,24 @@ Locations and all other text are edited in `defaultContent.js`. Its `events` are
 ## Production
 
 `npm run build` then `npm start` serves the API **and** the built admin UI from one port. Set `NODE_ENV=production` (secure cookies), `PUBLIC_URL`, and `CORS_ORIGINS` to the live landing page URL; build the landing page with `VITE_API_URL=https://<admin-host>/api`.
-The admin server needs the `landingPage` folder next to it (it reads the photo list from `defaultContent.js`). Uploaded images live on the server's disk — use a persistent volume (or move them to object storage) when deploying.
+
+## Deploy on Vercel
+
+The admin panel (API + admin UI) runs on Vercel as one project: `api/index.js` is a serverless function running the Express app (`server/app.js`), and the admin UI is built into `dist/` and served as static files (`vercel.json`).
+
+1. **Project settings → Build and Deployment → Root Directory: `adminPanel`.** Leave framework/build/output on their defaults (`vercel.json` sets them).
+2. **Storage → Create → Blob**, connect it to this project. That adds `BLOB_READ_WRITE_TOKEN`; uploads are stored there (Vercel's disk is read-only).
+3. **Settings → Environment Variables** (Production):
+   - `MONGO_URI` — the full Atlas connection string *including* user and password (or add `DB_USER` + `DB_PASSWORD`)
+   - `ADMIN_USERNAME`, `ADMIN_PASSWORD` (12+ characters); more accounts with `ADMIN_USERNAME_2`/`ADMIN_PASSWORD_2` …
+   - `JWT_SECRET` — a long random string (required on Vercel)
+   - `CORS_ORIGINS` — the landing page's address(es), e.g. `https://hyderabadmeetup.vercel.app` (comma-separated)
+   - `VITE_SITE_URL` — the landing page's address, for the admin panel's “View” links
+   - optional: `DB_NAME` (default `hyderabadmeet`)
+4. **MongoDB Atlas → Network Access:** allow `0.0.0.0/0` (Vercel has no fixed IP addresses).
+5. Redeploy, then check `https://<project>.vercel.app/api/health` → `{"ok":true}` and `/api/content`.
+6. Photos uploaded locally before (in `adminPanel/uploads/`) are moved once with
+   `BLOB_READ_WRITE_TOKEN=<token> npm run move-uploads-to-blob` (run on your machine; token from the Blob store's `.env.local` tab).
+7. Landing page: `landingPage/.env.production` sets `VITE_API_URL` to the API's `/api` address; rebuild/redeploy it after changing it.
+
+Notes: `scripts/syncContent.js` copies `landingPage/src/content/defaultContent.js` into `server/siteContent.js` on every build (Vercel only deploys `adminPanel/`) — commit the generated file. Turn off **Deployment Protection** for production if the landing page can't reach the API (it must be public). Request bodies are limited to 4.5 MB on Vercel, so the admin UI shrinks bigger photos before uploading.

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import multer from 'multer';
 import sharp from 'sharp';
@@ -31,9 +32,30 @@ export async function processUpload(file) {
     throw Object.assign(new Error('That file could not be read as an image.'), { status: 400 });
   }
   const name = `${Date.now().toString(36)}-${crypto.randomBytes(6).toString('hex')}.webp`;
-  const info = await pipeline
+  const { data, info } = await pipeline
     .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true })
     .webp({ quality: 82 })
-    .toFile(path.join(config.uploadsDir, name));
-  return { url: `/uploads/${name}`, width: info.width, height: info.height, bytes: info.size };
+    .toBuffer({ resolveWithObject: true });
+  const url = await store(name, data);
+  return { url, width: info.width, height: info.height, bytes: info.size };
+}
+
+/**
+ * Saves an image and returns the URL to store: a Vercel Blob URL when BLOB_READ_WRITE_TOKEN is set
+ * (always on Vercel), otherwise "/uploads/<name>" on this machine's disk.
+ */
+export async function store(name, data) {
+  if (config.blobToken) {
+    const { put } = await import('@vercel/blob');
+    const blob = await put(`uploads/${name}`, data, {
+      access: 'public',
+      contentType: 'image/webp',
+      token: config.blobToken,
+      addRandomSuffix: false,
+      cacheControlMaxAge: 365 * 24 * 60 * 60,
+    });
+    return blob.url;
+  }
+  await fs.promises.writeFile(path.join(config.uploadsDir, name), data);
+  return `/uploads/${name}`;
 }

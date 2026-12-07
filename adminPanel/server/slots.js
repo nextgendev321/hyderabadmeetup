@@ -2,12 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './config.js';
+import { defaultContent as snapshot } from './siteContent.js';
 
 /** Site text lives in the landing page's code; the admin panel manages the profiles and swaps page photos. */
 const SOURCE = path.resolve(ROOT, '..', 'landingPage', 'src', 'content', 'defaultContent.js');
 
-/** Loads the landing page content, re-reading it whenever the file changes. */
+/**
+ * Loads the landing page content, re-reading it whenever the file changes. Where the landing page
+ * isn't deployed alongside (Vercel), the snapshot made by scripts/syncContent.js is used.
+ */
 export async function loadDefaultContent() {
+  if (!fs.existsSync(SOURCE)) return snapshot;
   const { mtimeMs } = fs.statSync(SOURCE);
   const { defaultContent } = await import(`${pathToFileURL(SOURCE).href}?v=${mtimeMs}`);
   return defaultContent;
