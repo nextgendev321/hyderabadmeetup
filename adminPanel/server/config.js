@@ -124,4 +124,5 @@ if (missing.length) {
   fail(`Missing required setting(s) ${onVercel ? "in the Vercel project's Environment Variables" : 'in adminPanel/.env'}: ${missing.join(', ')}`);
 }
 
-if (!config.blobToken) fs.mkdirSync(config.uploadsDir, { recursive: true });
+// Local uploads folder. Never on Vercel: its disk is read-only, and uploads go to Vercel Blob there.
+if (!config.blobToken && !onVercel) fs.mkdirSync(config.uploadsDir, { recursive: true });
