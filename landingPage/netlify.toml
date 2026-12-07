@@ -1,0 +1,13 @@
+# Netlify settings for the website. In Netlify set Base directory = landingPage (this file is read from there).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Single-page app: every address (e.g. /profiles/anika-reddy) is served by index.html, so links and refreshes work.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
