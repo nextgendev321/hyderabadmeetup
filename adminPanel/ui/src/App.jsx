@@ -3,10 +3,8 @@ import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { SITE_URL } from './api.js';
 import { ContentProvider, useAuth, useContent } from './state.jsx';
 import { Button } from './components/kit.jsx';
-import EventsPage from './pages/Events.jsx';
-import LocationsPage from './pages/Locations.jsx';
-import HomeMediaPage from './pages/HomeMedia.jsx';
-import SettingsPage from './pages/Settings.jsx';
+import PhotosPage from './pages/Photos.jsx';
+import FocusPage from './pages/Focus.jsx';
 import HistoryPage from './pages/History.jsx';
 
 function Login() {
@@ -49,16 +47,14 @@ function Login() {
 }
 
 const NAV = [
-  { to: '/events', label: 'Profiles' },
-  { to: '/locations', label: 'Locations' },
-  { to: '/home', label: 'Home page & images' },
-  { to: '/settings', label: 'Site settings' },
+  { to: '/focus', label: 'Profiles in focus' },
+  { to: '/photos', label: 'Photos' },
   { to: '/history', label: 'History' },
 ];
 
 function Shell() {
   const { user, logout } = useAuth();
-  const { data, error, reload } = useContent();
+  const { ready, error, reload } = useContent();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -84,20 +80,18 @@ function Shell() {
         </div>
       </aside>
       <main className="content">
-        {error && !data ? (
+        {error && !ready ? (
           <div className="error-list" role="alert">
             <b>Could not load content.</b> {error} <Button onClick={reload}>Try again</Button>
           </div>
-        ) : !data ? (
-          <p className="muted">Loading content…</p>
+        ) : !ready ? (
+          <p className="muted">Loading…</p>
         ) : (
           <Routes>
-            <Route path="/events" element={<EventsPage />} />
-            <Route path="/locations" element={<LocationsPage />} />
-            <Route path="/home" element={<HomeMediaPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/focus" element={<FocusPage />} />
+            <Route path="/photos" element={<PhotosPage />} />
             <Route path="/history" element={<HistoryPage />} />
-            <Route path="*" element={<Navigate to="/events" replace />} />
+            <Route path="*" element={<Navigate to="/photos" replace />} />
           </Routes>
         )}
       </main>

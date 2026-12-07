@@ -21,10 +21,14 @@ export function EventsPage() {
 export function EventDetailPage() {
   const { slug } = useParams();
   const { events, areaBySlug, pages, site, wa } = useContent();
-  const event = events.find((e) => e.slug === slug);
+  const event = events.find((e) => e.urlSlug === slug);
   const p = pages.eventDetail;
   useDocumentTitle(event ? `${event.title} in ${site.city} | ${site.name}` : null);
-  if (!event) return <Navigate to="/events" replace />;
+  if (!event) {
+    // Old address (the profile's id, used before URLs followed the name) → its current address.
+    const moved = events.find((e) => e.slug === slug);
+    return <Navigate to={moved ? moved.href : '/profiles'} replace />;
+  }
 
   const areaName = areaBySlug[event.area]?.name ?? event.area;
   const related = events.filter((e) => e.slug !== event.slug).slice(0, 3);
@@ -43,7 +47,7 @@ export function EventDetailPage() {
           <img alt={event.imageAlt || `${event.title}, ${event.category.toLowerCase()} in ${areaName}, ${site.city}`} decoding="async" style={FILL_STYLE} {...imgProps(event.image, '(max-width: 640px) 100vw, 45vw')} />
         </div>
         <div className="detail-copy">
-          <Breadcrumb crumbs={[{ label: 'Events', to: '/events' }, { label: event.title }]} />
+          <Breadcrumb crumbs={[{ label: 'Profiles', to: '/profiles' }, { label: event.title }]} />
           <span className="eyebrow">
             {event.category.toUpperCase()} / {areaName.toUpperCase()}, {site.city.toUpperCase()}
           </span>
@@ -85,7 +89,7 @@ export function EventDetailPage() {
             <span className="eyebrow">{p.relatedEyebrow}</span>
             <h2>{p.relatedHeading}</h2>
           </div>
-          <Link className="text-link" to="/events">
+          <Link className="text-link" to="/profiles">
             {p.relatedLink} <Arrow />
           </Link>
         </div>

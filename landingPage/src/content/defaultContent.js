@@ -1,10 +1,13 @@
 /**
- * Default site content.
+ * Site content — the place to edit text, menus, profiles and locations.
+ * Save the file and the site updates; nothing in the database overrides it.
  *
- * Every piece of copy and every image on the site comes from this object.
- * The shape is deliberately flat and JSON-serialisable so the upcoming
- * admin panel / API can store it and serve it back unchanged
- * (see ContentContext — when VITE_API_URL is set, it is fetched from the server).
+ * Exception: the home page's "Profiles in focus" section (its heading and up to 6 profiles)
+ * is managed entirely in the admin panel and is not in this file.
+ *
+ * Images here are the defaults. The admin panel can replace these photos only:
+ * the hero, the "experience" section, the About page, and each profile (keyed by slug).
+ * Renaming a profile's slug drops any replacement photo set for it in the admin panel.
  */
 
 const img = (id, w = 3840, q = 75) =>
@@ -32,7 +35,7 @@ export const defaultContent = {
     copyright: '© 2026 Hyderabad Meet',
     bottomNote: 'Adults 18+ · Profile details are subject to confirmation',
     nav: [
-      { label: 'Profiles', to: '/events' },
+      { label: 'Profiles', to: '/profiles' },
       { label: 'Locations', to: '/locations' },
       { label: 'Services', to: '/services' },
       { label: 'About', to: '/about' },
@@ -40,7 +43,7 @@ export const defaultContent = {
       { label: 'Contact', to: '/contact' },
     ],
     footerExplore: [
-      { label: 'Profiles', to: '/events' },
+      { label: 'Profiles', to: '/profiles' },
       { label: 'Locations', to: '/locations' },
       { label: 'Services', to: '/services' },
       { label: 'About Hyderabad Meet', to: '/about' },
@@ -100,12 +103,6 @@ export const defaultContent = {
         'From Banjara Hills to Hitech City, browse profile pages and neighborhood guides built to make each step clearer.',
       ],
       linkLabel: 'Our point of view',
-    },
-    featured: {
-      eyebrow: 'THE EDIT · 01—06',
-      title: 'Profiles in focus',
-      text: 'A small selection from the directory. Every profile has its own page with published details and a direct enquiry path.',
-      linkLabel: 'View all profiles',
     },
     experience: {
       image: img('1528605248644-14dd04022da1'),
@@ -205,66 +202,8 @@ export const defaultContent = {
   },
 
   events: [
-    {
-      slug: 'winter-music-night',
-      title: 'Winter Music Night',
-      category: 'Live music',
-      date: '20 Year',
-      area: 'banjara-hills',
-      entry: '₹299 entry',
-      image: img('1459749411175-04bf5292ceea'),
-      style: 'an evening of local bands and singer-songwriters',
-    },
-    {
-      slug: 'startup-breakfast',
-      title: 'Startup Breakfast',
-      category: 'Tech meetup',
-      date: '18 Year',
-      area: 'madhapur',
-      entry: 'Free entry',
-      image: img('1524178232363-1fb2b075b655'),
-      style: 'an early-morning conversation for founders, builders and the curious',
-    },
-    {
-      slug: 'lakeside-sunrise-walk',
-      title: 'Lakeside Sunrise Walk',
-      category: 'Outdoors',
-      date: '21 Year',
-      area: 'hitech-city',
-      entry: 'Free entry',
-      image: img('1464822759023-fed622ff2c3b'),
-      style: 'an unhurried sunrise walk around Durgam Cheruvu',
-    },
-    {
-      slug: 'biryani-food-trail',
-      title: 'Biryani Food Trail',
-      category: 'Food walk',
-      date: '22 Year',
-      area: 'banjara-hills',
-      entry: '₹499 per person',
-      image: img('1504674900247-0877df9cc836'),
-      style: 'a guided evening tasting through some of the city’s best-loved kitchens',
-    },
-    {
-      slug: 'jubilee-sketch-club',
-      title: 'Jubilee Sketch Club',
-      category: 'Arts & workshops',
-      date: '28 Year',
-      area: 'jubilee-hills',
-      entry: '₹199 entry',
-      image: img('1460661419201-fd4cecdf8a8b'),
-      style: 'a relaxed outdoor sketching session for every skill level',
-    },
-    {
-      slug: 'weekend-cycling-loop',
-      title: 'Weekend Cycling Loop',
-      category: 'Sports & fitness',
-      date: '29 Year',
-      area: 'gachibowli',
-      entry: 'Free entry',
-      image: img('1517649763962-0c623066013b'),
-      style: 'a steady-paced group ride on the Financial District roads before the traffic',
-    },
+    // The first profiles on the home page ("Profiles in focus") are managed in the admin panel, not here.
+    // The profiles below fill "A wider point of view" (first 10) and the Profiles page.
     {
       slug: 'indie-unplugged',
       title: 'Indie Unplugged',

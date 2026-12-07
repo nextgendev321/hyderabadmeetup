@@ -54,18 +54,19 @@ export function ToastProvider({ children }) {
 
 export const useToast = () => useContext(ToastCtx);
 
-/* ---------------- Content ---------------- */
+/* ---------------- Photos ---------------- */
 
 const ContentCtx = createContext(null);
 
+/** What the admin manages (photos, the "Profiles in focus" section) plus photo sections and site info read from the landing page code. */
 export function ContentProvider({ children }) {
   const { expire } = useAuth();
-  const [state, setState] = useState({ data: null, version: null, updatedAt: null, error: null });
+  const [state, setState] = useState({ photos: null, focus: null, sections: null, siteInfo: null, version: null, updatedAt: null, error: null });
   const versionRef = useRef(null);
 
   const apply = useCallback((r) => {
     versionRef.current = r.version;
-    setState({ data: r.data, version: r.version, updatedAt: r.updatedAt, error: null });
+    setState((s) => ({ ...s, photos: r.data.photos ?? {}, focus: r.data.focus ?? null, version: r.version, updatedAt: r.updatedAt, error: null }));
   }, []);
 
   const handle = useCallback(
@@ -77,10 +78,16 @@ export function ContentProvider({ children }) {
   );
 
   const reload = useCallback(
-    () => api.getContent().then(apply).catch((e) => {
-      if (e.status === 401) expire();
-      setState((s) => ({ ...s, error: e.message }));
-    }),
+    () =>
+      Promise.all([api.getContent(), api.sections(), api.siteInfo()])
+        .then(([content, sections, siteInfo]) => {
+          apply(content);
+          setState((s) => ({ ...s, sections, siteInfo }));
+        })
+        .catch((e) => {
+          if (e.status === 401) expire();
+          setState((s) => ({ ...s, error: e.message }));
+        }),
     [apply, expire],
   );
 
@@ -91,9 +98,10 @@ export function ContentProvider({ children }) {
   const value = useMemo(
     () => ({
       ...state,
+      ready: Boolean(state.photos && state.sections && state.siteInfo),
       reload,
-      /** Saves one section; uses the latest known version for optimistic locking. */
-      save: (section, data) => api.saveSection(section, data, versionRef.current).then(apply).catch(handle),
+      save: (photos) => api.savePhotos(photos, versionRef.current).then(apply).catch(handle),
+      saveFocus: (focus) => api.saveFocus(focus, versionRef.current).then(apply).catch(handle),
       restore: (id) => api.restore(id).then(apply).catch(handle),
       reset: () => api.reset().then(apply).catch(handle),
     }),
@@ -103,74 +111,3 @@ export function ContentProvider({ children }) {
 }
 
 export const useContent = () => useContext(ContentCtx);
-
-/* ---------------- Draft editing helper ---------------- */
-
-const clone = (v) => (v == null ? v : structuredClone(v));
-
-/**
- * Local editable copy of one content section with dirty tracking and a
- * browser "leave page?" guard while there are unsaved changes.
- */
-export function useDraft(section) {
-  const { data, save } = useContent();
-  const toast = useToast();
-  const source = data?.[section];
-  const [draft, setDraft] = useState(() => clone(source));
-  const [saving, setSaving] = useState(false);
-  const [errors, setErrors] = useState([]);
-  const sourceJson = JSON.stringify(source);
-  const baseRef = useRef(sourceJson);
-
-  // Re-sync only when this section's saved value really changes (save, restore, reload) —
-  // not merely because another section was saved and the data object was replaced.
-  useEffect(() => {
-    if (sourceJson === baseRef.current) return;
-    baseRef.current = sourceJson;
-    setDraft(clone(source));
-    setErrors([]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sourceJson]);
-
-  const dirty = draft !== undefined && JSON.stringify(draft) !== baseRef.current;
-
-  useEffect(() => {
-    if (!dirty) return;
-    const onBeforeUnload = (e) => {
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    window.addEventListener('beforeunload', onBeforeUnload);
-    return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [dirty]);
-
-  /** Returns true on success. Pass { quiet: true } to suppress the success toast (multi-section saves). */
-  const commit = async ({ quiet = false } = {}) => {
-    setSaving(true);
-    setErrors([]);
-    try {
-      await save(section, draft);
-      if (!quiet) toast('Saved — the website now shows your changes.');
-      return true;
-    } catch (e) {
-      setErrors(e.details?.length ? e.details : [e.message]);
-      toast(e.message, 'error');
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  return {
-    draft,
-    setDraft,
-    dirty,
-    saving,
-    errors,
-    commit,
-    discard: () => {
-      setDraft(clone(source));
-      setErrors([]);
-    },
-  };
-}

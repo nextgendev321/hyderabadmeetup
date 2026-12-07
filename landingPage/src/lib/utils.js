@@ -46,3 +46,29 @@ export function useDocumentTitle(title) {
     if (title) document.title = title;
   }, [title]);
 }
+
+/** "Anika Reddy" → "anika-reddy". Keep in step with slugify in adminPanel/ui/src/components/kit.jsx. */
+export const slugify = (s) =>
+  String(s ?? '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80);
+
+/**
+ * Profile URLs are built from the profile name, so they always match it.
+ * `slug` stays the profile's fixed id (photos are keyed by it); `urlSlug` is what appears in the address bar.
+ * Two profiles with the same name get "-2", "-3"… in list order.
+ */
+export function withProfileUrls(profiles) {
+  const used = new Set();
+  return profiles.map((p) => {
+    const root = slugify(p.title) || p.slug;
+    let urlSlug = root;
+    for (let n = 2; used.has(urlSlug); n += 1) urlSlug = `${root}-${n}`;
+    used.add(urlSlug);
+    return { ...p, urlSlug, href: `/profiles/${urlSlug}` };
+  });
+}

@@ -30,7 +30,10 @@ export const api = {
   login: (username, password) => request('POST', '/api/admin/login', { username, password }),
   logout: () => request('POST', '/api/admin/logout'),
   getContent: () => request('GET', '/api/admin/content'),
-  saveSection: (section, data, version) => request('PUT', `/api/admin/content/${section}`, { data, version }),
+  sections: () => request('GET', '/api/admin/sections'),
+  savePhotos: (photos, version) => request('PUT', '/api/admin/photos', { photos, version }),
+  siteInfo: () => request('GET', '/api/admin/site-info'),
+  saveFocus: (focus, version) => request('PUT', '/api/admin/focus', { focus, version }),
   upload: (file) => {
     const form = new FormData();
     form.append('image', file);

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import { AgeGate, FloatingContact, ScrollProgress } from './components/Chrome.jsx';
@@ -16,6 +16,12 @@ function ScrollToTop() {
   return null;
 }
 
+/** Old /events/:slug links (bookmarks, search results) keep working. */
+function OldProfileRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={`/profiles/${slug}`} replace />;
+}
+
 export default function App() {
   return (
     <>
@@ -25,8 +31,13 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/events" element={<EventsPage />} />
-          <Route path="/events/:slug" element={<EventDetailPage />} />
+          <Route path="/profiles" element={<EventsPage />} />
+          <Route path="/profiles/:slug" element={<EventDetailPage />} />
+          {/* Old addresses (bookmarks, search results) keep working. */}
+          <Route path="/events" element={<Navigate to="/profiles" replace />} />
+          <Route path="/events/:slug" element={<OldProfileRedirect />} />
+          <Route path="/profile" element={<Navigate to="/profiles" replace />} />
+          <Route path="/profile/:slug" element={<OldProfileRedirect />} />
           <Route path="/locations" element={<AreasPage />} />
           <Route path="/locations/:slug" element={<AreaDetailPage />} />
           <Route path="/areas/*" element={<Navigate to="/locations" replace />} />

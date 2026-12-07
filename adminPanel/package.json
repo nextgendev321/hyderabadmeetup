@@ -8,8 +8,7 @@
     "dev:api": "node --watch-path=server server/index.js",
     "dev:ui": "vite",
     "build": "vite build",
-    "start": "node server/index.js",
-    "seed:sync": "node server/scripts/syncSeed.js"
+    "start": "node server/index.js"
   },
   "dependencies": {
     "cookie-parser": "1.4.7",

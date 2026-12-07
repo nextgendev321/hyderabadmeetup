@@ -6,8 +6,9 @@ import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { config } from './config.js';
-import { connectDb, getContent, saveContent, listHistory, getHistoryEntry, loadSeed } from './db.js';
-import { sectionSchemas, crossCheck, formatZod } from './schemas.js';
+import { connectDb, getContent, saveData, listHistory, getHistoryData } from './db.js';
+import { photosSchema, focusSchema, formatZod } from './schemas.js';
+import { loadDefaultContent, loadSections } from './slots.js';
 import { checkCredentials, issueSession, clearSession, readSession, requireAdmin } from './auth.js';
 import { uploadMiddleware, processUpload } from './upload.js';
 
@@ -56,7 +57,7 @@ app.get(
   asyncRoute(async (req, res) => {
     const doc = await getContent();
     res.set('Cache-Control', 'no-cache'); // always revalidate so edits show on next load
-    res.json(absolutise(doc.data, originOf(req)));
+    res.json(absolutise({ photos: doc.data.photos ?? {}, focus: doc.data.focus ?? null }, originOf(req)));
   }),
 );
 
@@ -106,27 +107,45 @@ admin.get(
   }),
 );
 
+admin.get('/sections', asyncRoute(async (_req, res) => res.json(await loadSections())));
+
+/** Locations and the profiles that live in code, for the "Profiles in focus" editor. */
+admin.get(
+  '/site-info',
+  asyncRoute(async (_req, res) => {
+    const c = await loadDefaultContent();
+    res.json({ areas: c.areas.map((a) => ({ slug: a.slug, name: a.name })), codeProfiles: c.events.map((e) => ({ slug: e.slug, title: e.title })) });
+  }),
+);
+
 admin.put(
-  '/content/:section',
+  '/focus',
   asyncRoute(async (req, res) => {
-    const { section } = req.params;
-    const schema = sectionSchemas[section];
-    if (!schema) return res.status(404).json({ error: `Unknown section "${section}".` });
-
-    const parsed = schema.safeParse(req.body?.data);
+    const parsed = focusSchema.safeParse(req.body?.focus);
     if (!parsed.success) return res.status(400).json({ error: 'Some fields need attention.', details: formatZod(parsed.error) });
-
-    const current = await getContent();
-    const merged = { ...current.data, [section]: parsed.data };
-    const problems = crossCheck(merged);
+    const c = await loadDefaultContent();
+    const areas = new Set(c.areas.map((a) => a.slug));
+    const codeSlugs = new Set(c.events.map((e) => e.slug));
+    const problems = [];
+    const seen = new Set();
+    for (const p of parsed.data.profiles) {
+      if (!areas.has(p.area)) problems.push(`“${p.title}” uses a location that doesn't exist (“${p.area}”)`);
+      if (seen.has(p.slug)) problems.push(`Two profiles share the id “${p.slug}”`);
+      if (codeSlugs.has(p.slug)) problems.push(`“${p.title}”: the id “${p.slug}” is already used by a profile in the code. Try a slightly different name`);
+      seen.add(p.slug);
+    }
     if (problems.length) return res.status(400).json({ error: 'Some changes conflict with other content.', details: problems });
+    const updated = await saveData({ patch: { focus: parsed.data }, expectedVersion: req.body?.version, savedBy: req.admin, section: 'focus' });
+    res.json({ data: updated.data, version: updated.version, updatedAt: updated.updatedAt });
+  }),
+);
 
-    const updated = await saveContent({
-      section,
-      value: parsed.data,
-      expectedVersion: req.body?.version,
-      savedBy: req.admin,
-    });
+admin.put(
+  '/photos',
+  asyncRoute(async (req, res) => {
+    const parsed = photosSchema.safeParse(req.body?.photos);
+    if (!parsed.success) return res.status(400).json({ error: 'Some photos need attention.', details: formatZod(parsed.error) });
+    const updated = await saveData({ patch: { photos: parsed.data }, expectedVersion: req.body?.version, savedBy: req.admin, section: 'photos' });
     res.json({ data: updated.data, version: updated.version, updatedAt: updated.updatedAt });
   }),
 );
@@ -145,9 +164,10 @@ admin.get('/history', asyncRoute(async (_req, res) => res.json(await listHistory
 admin.post(
   '/history/:id/restore',
   asyncRoute(async (req, res) => {
-    const entry = await getHistoryEntry(req.params.id);
-    if (!entry) return res.status(404).json({ error: 'That version no longer exists.' });
-    const updated = await saveContent({ section: null, value: entry.data, savedBy: req.admin });
+    const current = await getContent();
+    const data = await getHistoryData(req.params.id, current.data.focus);
+    if (!data) return res.status(404).json({ error: 'That version no longer exists.' });
+    const updated = await saveData({ patch: data, savedBy: req.admin, section: 'restore' });
     res.json({ data: updated.data, version: updated.version, updatedAt: updated.updatedAt });
   }),
 );
@@ -155,7 +175,7 @@ admin.post(
 admin.post(
   '/reset',
   asyncRoute(async (req, res) => {
-    const updated = await saveContent({ section: null, value: loadSeed(), savedBy: req.admin });
+    const updated = await saveData({ patch: { photos: {} }, savedBy: req.admin, section: 'reset' });
     res.json({ data: updated.data, version: updated.version, updatedAt: updated.updatedAt });
   }),
 );
@@ -182,7 +202,7 @@ app.use((err, _req, res, _next) => {
 });
 
 await connectDb();
-await getContent(); // seed on first run
+await getContent(); // creates the document (or migrates an old one) on first run
 const server = app.listen(config.port, () => {
   console.log(`[api] http://localhost:${config.port}  (landing origins allowed: ${config.corsOrigins.join(', ')})`);
   if (config.jwtSecretIsEphemeral) console.log('[api] JWT_SECRET not set — admin sessions reset when the server restarts.');

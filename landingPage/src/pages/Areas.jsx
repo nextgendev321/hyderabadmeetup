@@ -83,7 +83,7 @@ export function AreaDetailPage() {
             <span className="eyebrow">EVENTS NEAR {area.name.toUpperCase()}</span>
             <h2>Browse nearby events</h2>
           </div>
-          <Link className="text-link" to="/events">
+          <Link className="text-link" to="/profiles">
             Full event directory <Arrow />
           </Link>
         </div>

@@ -1,12 +1,15 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import mongoose from 'mongoose';
-import { config, ROOT } from './config.js';
+import { config } from './config.js';
+import { loadSlots, photosFromLegacy } from './slots.js';
 
 const SITE_ID = 'site';
 const HISTORY_LIMIT = 30;
 
-/** The whole site's content lives in one document, mirroring the landing page's content shape. */
+/**
+ * One document holds everything the admin panel manages:
+ *   data.photos — replacement photos, { "<slot key>": "<url>" }
+ *   data.focus  — the home page's "Profiles in focus" section, { heading, profiles }
+ */
 const Content = mongoose.model(
   'Content',
   new mongoose.Schema(
@@ -30,24 +33,33 @@ export async function connectDb() {
   console.log(`[db] connected (database "${config.dbName}")`);
 }
 
-export function loadSeed() {
-  return JSON.parse(fs.readFileSync(path.join(ROOT, 'server', 'seed', 'defaultContent.json'), 'utf8'));
+/** Older documents held the whole site's content; keep only their photo changes. */
+async function normalise(data, fallbackFocus) {
+  const out = { photos: data?.photos ?? photosFromLegacy(data, await loadSlots()) };
+  const focus = data?.focus ?? fallbackFocus;
+  if (focus) out.focus = focus;
+  return out;
 }
 
 export async function getContent() {
   let doc = await Content.findById(SITE_ID).lean();
   if (!doc) {
-    doc = (await Content.create({ _id: SITE_ID, data: loadSeed(), version: 1 })).toObject();
-    console.log('[db] seeded site content from defaults');
+    doc = (await Content.create({ _id: SITE_ID, data: { photos: {} }, version: 1 })).toObject();
+  } else if (!doc.data?.photos) {
+    // One-time migration from the old full-content document. The old document is kept in History.
+    const data = await normalise(doc.data);
+    await History.create({ data: doc.data, section: 'migration', version: doc.version, savedBy: 'system' });
+    doc = await Content.findOneAndUpdate({ _id: SITE_ID }, { $set: { data }, $inc: { version: 1 } }, { new: true, lean: true });
+    console.log(`[db] moved to photos-only content (${Object.keys(data.photos).length} replaced photo(s) kept)`);
   }
   return doc;
 }
 
 /**
- * Replace one top-level section (site, home, events, areas, pages) or the whole document.
+ * Replace parts of the document, e.g. { photos } or { focus }; other parts are kept.
  * `expectedVersion` gives optimistic locking so two open admin tabs can't silently overwrite each other.
  */
-export async function saveContent({ section, value, expectedVersion, savedBy }) {
+export async function saveData({ patch, expectedVersion, savedBy, section }) {
   const current = await getContent();
   if (expectedVersion != null && expectedVersion !== current.version) {
     const err = new Error('Content was changed elsewhere. Reload to get the latest version, then reapply your edit.');
@@ -55,10 +67,9 @@ export async function saveContent({ section, value, expectedVersion, savedBy }) 
     throw err;
   }
   await History.create({ data: current.data, section, version: current.version, savedBy });
-  const nextData = section ? { ...current.data, [section]: value } : value;
   const updated = await Content.findOneAndUpdate(
     { _id: SITE_ID, version: current.version },
-    { $set: { data: nextData }, $inc: { version: 1 } },
+    { $set: { data: { ...current.data, ...patch } }, $inc: { version: 1 } },
     { new: true, lean: true },
   );
   if (!updated) {
@@ -66,7 +77,6 @@ export async function saveContent({ section, value, expectedVersion, savedBy }) 
     err.status = 409;
     throw err;
   }
-  // Trim old history.
   const stale = await History.find({}, { _id: 1 }).sort({ createdAt: -1 }).skip(HISTORY_LIMIT).lean();
   if (stale.length) await History.deleteMany({ _id: { $in: stale.map((s) => s._id) } });
   return updated;
@@ -76,7 +86,9 @@ export async function listHistory() {
   return History.find({}, { section: 1, version: 1, savedBy: 1, createdAt: 1 }).sort({ createdAt: -1 }).lean();
 }
 
-export async function getHistoryEntry(id) {
+/** A history entry as current-format data. Snapshots from before "Profiles in focus" existed keep the current section. */
+export async function getHistoryData(id, currentFocus) {
   if (!mongoose.isValidObjectId(id)) return null;
-  return History.findById(id).lean();
+  const entry = await History.findById(id).lean();
+  return entry ? normalise(entry.data, currentFocus) : null;
 }

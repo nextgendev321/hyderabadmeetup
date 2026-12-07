@@ -50,7 +50,7 @@ export function ServicesPage() {
           <p>{p.nextText}</p>
         </div>
         <div className="service-next-actions">
-          <Link className="button button-gold" to="/events">
+          <Link className="button button-gold" to="/profiles">
             {p.nextPrimary} <Arrow />
           </Link>
           <Link className="text-link" to="/pricing">
@@ -242,7 +242,7 @@ export function NotFoundPage() {
       crumbs={[{ label: "Not found" }]}
     >
       <div className="legal-copy">
-        <Link className="button button-gold" to="/events">
+        <Link className="button button-gold" to="/profiles">
           Browse {site.city} events <Arrow />
         </Link>
       </div>

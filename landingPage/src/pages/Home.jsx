@@ -4,8 +4,8 @@ import { EXTERNAL, FILL_STYLE, imgProps, pad2, useDocumentTitle } from '../lib/u
 import { Arrow, ContactStrip, EventGrid, LocationGrid, SectionHeading, TitleEm } from '../components/Sections.jsx';
 
 export default function Home() {
-  const { home, events, areas, wa } = useContent();
-  const { hero, intro, featured, experience, approach, secondary, categories, services, locations, faq } = home;
+  const { home, focus, moreProfiles, areas, wa } = useContent();
+  const { hero, intro, experience, approach, secondary, categories, services, locations, faq } = home;
   useDocumentTitle(home.title);
 
   return (
@@ -18,7 +18,7 @@ export default function Home() {
           </h1>
           <p>{hero.text}</p>
           <div className="hero-actions">
-            <Link className="button button-gold" to="/events">
+            <Link className="button button-gold" to="/profiles">
               {hero.primaryCta} <Arrow />
             </Link>
             <a className="quiet-link" href={wa()} {...EXTERNAL}>
@@ -67,18 +67,21 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="profiles-section section-pad">
-        <div className="section-row">
-          <SectionHeading eyebrow={featured.eyebrow} title={featured.title} text={featured.text} />
-          <Link className="text-link desktop-only" to="/events">
-            {featured.linkLabel} <Arrow />
+      {/* "Profiles in focus" is managed in the admin panel; hidden when it has no profiles. */}
+      {focus ? (
+        <section className="profiles-section section-pad">
+          <div className="section-row">
+            <SectionHeading eyebrow={focus.heading.eyebrow} title={focus.heading.title} text={focus.heading.text} />
+            <Link className="text-link desktop-only" to="/profiles">
+              {focus.heading.linkLabel} <Arrow />
+            </Link>
+          </div>
+          <EventGrid events={focus.profiles} />
+          <Link className="text-link mobile-only" to="/profiles">
+            {focus.heading.linkLabel} <Arrow />
           </Link>
-        </div>
-        <EventGrid events={events.slice(0, 6)} />
-        <Link className="text-link mobile-only" to="/events">
-          {featured.linkLabel} <Arrow />
-        </Link>
-      </section>
+        </section>
+      ) : null}
 
       <section className="experience section-pad">
         <div className="experience-image">
@@ -114,11 +117,11 @@ export default function Home() {
       <section className="secondary-profiles section-pad">
         <div className="section-row">
           <SectionHeading eyebrow={secondary.eyebrow} title={secondary.title} text={secondary.text} />
-          <Link className="text-link desktop-only" to="/events">
+          <Link className="text-link desktop-only" to="/profiles">
             {secondary.linkLabel} <Arrow />
           </Link>
         </div>
-        <EventGrid events={events.slice(6, 16)} compact startIndex={7} />
+        <EventGrid events={moreProfiles.slice(0, 10)} compact startIndex={(focus?.profiles.length ?? 0) + 1} />
       </section>
 
       <section className="category-section section-pad">
@@ -128,13 +131,13 @@ export default function Home() {
             <TitleEm line1={categories.titleLine1} em={categories.titleEm} />
           </h2>
           <p>{categories.text}</p>
-          <Link className="text-link" to="/events">
+          <Link className="text-link" to="/profiles">
             {categories.linkLabel} <Arrow />
           </Link>
         </div>
         <div className="category-list">
           {categories.items.map((c, i) => (
-            <Link key={i} to="/events">
+            <Link key={i} to="/profiles">
               <span>{pad2(i + 1)}</span>
               {c}
               <b>↗</b>

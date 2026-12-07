@@ -37,7 +37,7 @@ export function EventCard({ event, index }) {
   const { areaBySlug, site } = useContent();
   const area = areaBySlug[event.area];
   const areaName = area?.name ?? event.area;
-  const href = `/events/${event.slug}`;
+  const { href } = event;
   return (
     <article className="profile-card">
       <Link className="profile-image" aria-label={`View ${event.title} event`} to={href}>
@@ -63,7 +63,7 @@ export function EventCard({ event, index }) {
           {areaName} / {site.city}
         </p>
         <Link className="text-link" to={href}>
-          View event <Arrow />
+          View Profile <Arrow />
         </Link>
       </div>
     </article>

@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { useContent, useToast } from '../state.jsx';
 import { Button, Confirm, PageHeader } from '../components/kit.jsx';
 
-const LABELS = { events: 'Events', areas: 'Locations', site: 'Site settings', home: 'Home page', pages: 'Pages', null: 'Whole site' };
+const LABELS = { photos: 'Before saving photos', focus: 'Before saving “Profiles in focus”', 'focus-setup': 'Before moving “Profiles in focus” to the admin panel', restore: 'Before restoring a version', reset: 'Before resetting to original photos', migration: 'Before switching to photos-only (old full-site content)' };
 
 export default function HistoryPage() {
   const { restore, reset, version, updatedAt } = useContent();
@@ -31,8 +31,8 @@ export default function HistoryPage() {
     <>
       <PageHeader
         title="History"
-        intro="A copy of the site is kept before every save (the last 30). Restoring brings back the whole site as it was before that save; the current version is kept here too, so a restore can itself be undone."
-        actions={<Button tone="ghost-danger" onClick={() => setConfirm({ kind: 'reset' })}>Reset to original content</Button>}
+        intro="A copy is kept before every change to photos or “Profiles in focus” (the last 30). Restoring brings both back as they were; the current version is kept here too, so a restore can itself be undone."
+        actions={<Button tone="ghost-danger" onClick={() => setConfirm({ kind: 'reset' })}>Reset to original photos</Button>}
       />
       <p className="muted">Current version: #{version}{updatedAt ? ` · last published ${new Date(updatedAt).toLocaleString()}` : ''}</p>
 
@@ -41,7 +41,7 @@ export default function HistoryPage() {
           <li key={h._id} className="row">
             <span className="row-num">#{h.version}</span>
             <div className="row-main">
-              <b>Before saving {LABELS[h.section] ?? h.section ?? 'whole site'}</b>
+              <b>{LABELS[h.section] ?? 'Before saving'}</b>
               <span>{new Date(h.createdAt).toLocaleString()} · by {h.savedBy ?? 'admin'}</span>
             </div>
             <div className="row-actions">
@@ -56,7 +56,7 @@ export default function HistoryPage() {
       {confirm?.kind === 'restore' ? (
         <Confirm
           title="Restore this version?"
-          message={`The whole website goes back to how it was on ${confirm.when}. Your current version is saved to History first.`}
+          message={`Photos and “Profiles in focus” go back to how they were on ${confirm.when}. Your current version is saved to History first.`}
           confirmLabel="Restore"
           tone="primary"
           onCancel={() => setConfirm(null)}
@@ -65,11 +65,11 @@ export default function HistoryPage() {
       ) : null}
       {confirm?.kind === 'reset' ? (
         <Confirm
-          title="Reset everything?"
-          message="All events, locations, images and text go back to the original content. Your current version is saved to History first, so this can be undone."
+          title="Reset all photos?"
+          message="Every photo goes back to the one in the landing page code. “Profiles in focus” is not changed. Your current photos are saved to History first, so this can be undone."
           confirmLabel="Reset"
           onCancel={() => setConfirm(null)}
-          onConfirm={() => run(reset, 'Original content restored and published.')}
+          onConfirm={() => run(reset, 'Original photos restored.')}
         />
       ) : null}
     </>
