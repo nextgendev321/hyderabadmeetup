@@ -202,8 +202,8 @@ export const defaultContent = {
   },
 
   events: [
-    // The first profiles on the home page ("Profiles in focus") are managed in the admin panel, not here.
-    // The profiles below fill "A wider point of view" (first 10) and the Profiles page.
+    // Profiles are managed on the admin panel's Profiles page. These are only the starting list (copied into the
+    // admin panel's database the first time it runs) and what the site shows when the admin API can't be reached.
     {
       slug: 'indie-unplugged',
       title: 'Indie Unplugged',

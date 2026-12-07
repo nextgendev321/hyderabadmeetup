@@ -1,14 +1,16 @@
 import mongoose from 'mongoose';
 import { config } from './config.js';
-import { loadSlots, photosFromLegacy } from './slots.js';
+import { isCurrent, upgrade } from './profiles.js';
 
 const SITE_ID = 'site';
 const HISTORY_LIMIT = 30;
 
 /**
  * One document holds everything the admin panel manages:
- *   data.photos — replacement photos, { "<slot key>": "<url>" }
- *   data.focus  — the home page's "Profiles in focus" section, { heading, profiles }
+ *   data.photos   — replacement page photos, { "<slot key>": "<url>" }
+ *   data.profiles — every profile on the site, in order
+ *   data.focus    — the home page's "Profiles in focus": { heading, slugs: [ids of up to 6 profiles] }
+ * See profiles.js for how older shapes are converted.
  */
 const Content = mongoose.model(
   'Content',
@@ -33,24 +35,16 @@ export async function connectDb() {
   console.log(`[db] connected (database "${config.dbName}")`);
 }
 
-/** Older documents held the whole site's content; keep only their photo changes. */
-async function normalise(data, fallbackFocus) {
-  const out = { photos: data?.photos ?? photosFromLegacy(data, await loadSlots()) };
-  const focus = data?.focus ?? fallbackFocus;
-  if (focus) out.focus = focus;
-  return out;
-}
-
 export async function getContent() {
   let doc = await Content.findById(SITE_ID).lean();
   if (!doc) {
-    doc = (await Content.create({ _id: SITE_ID, data: { photos: {} }, version: 1 })).toObject();
-  } else if (!doc.data?.photos) {
-    // One-time migration from the old full-content document. The old document is kept in History.
-    const data = await normalise(doc.data);
+    doc = (await Content.create({ _id: SITE_ID, data: await upgrade({ photos: {} }), version: 1 })).toObject();
+  } else if (!isCurrent(doc.data)) {
+    // One-time conversion of an older document (e.g. profiles still in the code). The old document is kept in History.
+    const data = await upgrade(doc.data);
     await History.create({ data: doc.data, section: 'migration', version: doc.version, savedBy: 'system' });
     doc = await Content.findOneAndUpdate({ _id: SITE_ID }, { $set: { data }, $inc: { version: 1 } }, { new: true, lean: true });
-    console.log(`[db] moved to photos-only content (${Object.keys(data.photos).length} replaced photo(s) kept)`);
+    console.log(`[db] content converted: ${data.profiles.length} profile(s), ${data.focus.slugs.length} in focus`);
   }
   return doc;
 }
@@ -86,9 +80,9 @@ export async function listHistory() {
   return History.find({}, { section: 1, version: 1, savedBy: 1, createdAt: 1 }).sort({ createdAt: -1 }).lean();
 }
 
-/** A history entry as current-format data. Snapshots from before "Profiles in focus" existed keep the current section. */
-export async function getHistoryData(id, currentFocus) {
+/** A history entry as current-format data. Parts a snapshot doesn't have (saved before they existed) keep their current value. */
+export async function getHistoryData(id, currentData) {
   if (!mongoose.isValidObjectId(id)) return null;
   const entry = await History.findById(id).lean();
-  return entry ? normalise(entry.data, currentFocus) : null;
+  return entry ? upgrade(entry.data, currentData) : null;
 }

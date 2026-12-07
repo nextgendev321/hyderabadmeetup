@@ -33,7 +33,8 @@ export const api = {
   sections: () => request('GET', '/api/admin/sections'),
   savePhotos: (photos, version) => request('PUT', '/api/admin/photos', { photos, version }),
   siteInfo: () => request('GET', '/api/admin/site-info'),
-  saveFocus: (focus, version) => request('PUT', '/api/admin/focus', { focus, version }),
+  /** Every profile, plus the home page's "Profiles in focus" ({ heading, slugs }). */
+  saveProfiles: (profiles, focus, version) => request('PUT', '/api/admin/profiles', { profiles, focus, version }),
   upload: (file) => {
     const form = new FormData();
     form.append('image', file);

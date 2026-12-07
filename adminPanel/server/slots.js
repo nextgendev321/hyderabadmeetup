@@ -3,12 +3,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './config.js';
 
-/** All site text lives in the landing page's code; the admin panel only swaps photos. */
+/** Site text lives in the landing page's code; the admin panel manages the profiles and swaps page photos. */
 const SOURCE = path.resolve(ROOT, '..', 'landingPage', 'src', 'content', 'defaultContent.js');
-
-/** Same as slugify in landingPage/src/lib/utils.js: profile URLs are built from the profile name. */
-const slugify = (s) =>
-  String(s ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
 
 /** Loads the landing page content, re-reading it whenever the file changes. */
 export async function loadDefaultContent() {
@@ -18,26 +14,16 @@ export async function loadDefaultContent() {
 }
 
 /**
- * Every photo the admin panel can replace, grouped by the section of the site it appears in,
+ * Every page photo the admin panel can replace, grouped by the section of the site it appears in,
  * in page order. The key is what the database stores and what the landing page looks up
- * (see landingPage/src/content/ContentContext.jsx). Profile ranges mirror landingPage/src/pages/Home.jsx.
- * Profiles in focus have their photo inside the section's data, so they are not photo slots.
+ * (see landingPage/src/content/ContentContext.jsx).
+ * Profile photos are part of each profile and are edited on the admin panel's Profiles page.
  */
 export async function loadSections() {
   const c = await loadDefaultContent();
-  const areaName = Object.fromEntries(c.areas.map((a) => [a.slug, a.name]));
-  const clean = (t) => String(t ?? '').replace(/[,.]$/, '');
-  const profile = (e, i) => ({
-    key: `events.${e.slug}`,
-    label: e.title,
-    note: [`#${i + 1}`, e.category, areaName[e.area] ?? e.area].filter(Boolean).join(' · '),
-    path: `/profiles/${slugify(e.title) || e.slug}`,
-    original: e.image,
-    aspect: '4 / 5',
-  });
   const page = (key, label, original, aspect, path) => ({ key, label, original, aspect, path });
 
-  const sections = [
+  return [
     {
       id: 'hero',
       page: 'Home page',
@@ -50,9 +36,9 @@ export async function loadSections() {
       id: 'in-focus',
       page: 'Home page',
       title: 'Profiles in focus',
-      note: 'The first profiles on the home page, as large cards. Heading, profiles and photos are all edited on their own page.',
+      note: 'The profiles chosen for the home page. Profiles and their photos are edited on the Profiles page.',
       path: '/',
-      managed: '/focus', // edited on the admin panel's "Profiles in focus" page, not here
+      managed: '/profiles', // edited on the admin panel's Profiles page, not here
       slots: [],
     },
     {
@@ -64,22 +50,6 @@ export async function loadSections() {
       slots: [page('home.experience', 'Section photo', c.home.experience.image, '1.1', '/')],
     },
     {
-      id: 'wider-view',
-      page: 'Home page',
-      title: c.home.secondary.title,
-      note: 'The first 10 profiles in defaultContent.js, as smaller cards lower on the home page.',
-      path: '/',
-      slots: c.events.slice(0, 10).map((e, i) => profile(e, i)),
-    },
-    {
-      id: 'profiles-only',
-      page: 'Profiles page',
-      title: 'Profiles page only',
-      note: 'Profiles 11 onwards in defaultContent.js. They appear on the Profiles page but not on the home page.',
-      path: '/profiles',
-      slots: c.events.slice(10).map((e, i) => profile(e, i + 10)),
-    },
-    {
       id: 'about',
       page: 'About page',
       title: 'About photo',
@@ -88,11 +58,15 @@ export async function loadSections() {
       slots: [page('pages.about', 'About photo', c.pages.about.image, '1.05', '/about')],
     },
   ];
-  return sections.filter((s) => s.slots.length || s.managed);
 }
 
+const clean = (t) => String(t ?? '').replace(/[,.]$/, '');
+
+/** Every photo key ever used, with its photo in the code — page photos plus the code's profiles (for old documents). */
 export async function loadSlots() {
-  return (await loadSections()).flatMap((s) => s.slots);
+  const c = await loadDefaultContent();
+  const pageSlots = (await loadSections()).flatMap((s) => s.slots);
+  return [...pageSlots, ...c.events.map((e) => ({ key: `events.${e.slug}`, original: e.image }))];
 }
 
 /** Pulls the photo values out of the old full-content documents (before text moved into code). */

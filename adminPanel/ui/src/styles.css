@@ -266,3 +266,24 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--g
 .row.is-unsaved { box-shadow: inset 3px 0 0 var(--rose); background: color-mix(in srgb, var(--rose) 6%, transparent); }
 .row-main > span:has(.pill) { display: flex; gap: 6px; flex-wrap: wrap; }
 .row-main > span:has(.pill):empty { display: none; }
+
+/* Profiles page */
+.notice { border: 1px solid var(--line); background: #d4af720d; color: var(--muted); border-radius: var(--radius); padding: 12px 16px; margin: 0 0 18px; }
+.notice code { color: var(--gold); }
+.toolbar select { width: auto; }
+.row-break { position: relative; margin-top: 30px; }
+.row-break::before { content: attr(data-break); position: absolute; left: 0; right: 0; top: -26px; padding-bottom: 4px; border-bottom: 1px dashed var(--line);
+  font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.focus-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+.focus-tile { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.focus-tile .thumb { width: 100%; height: auto; aspect-ratio: 4 / 5; }
+.focus-tile figcaption { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.focus-tile figcaption b { color: var(--gold); font-weight: 600; margin-right: 4px; }
+.focus-tile-actions { display: flex; gap: 4px; }
+.focus-tile.is-empty { aspect-ratio: 4 / 5; border: 1px dashed var(--line); border-radius: 3px; padding: 10px; justify-content: center; align-items: center; text-align: center; color: var(--faint); }
+.focus-tile.is-empty span { font: 20px var(--serif); color: var(--line); }
+.focus-tile.is-empty small { font-size: 11px; }
+.focus-heading { border-top: 1px solid var(--line-soft); padding-top: 18px; }
+.row.is-home .row-num { color: var(--gold); font-weight: 600; }
+.home-toggle { white-space: nowrap; }
+@media (max-width: 900px) { .focus-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

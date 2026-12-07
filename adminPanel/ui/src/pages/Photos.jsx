@@ -54,7 +54,8 @@ function useActiveSection(ids) {
 }
 
 export default function PhotosPage() {
-  const { photos, focus, sections, save } = useContent();
+  const { photos, focus, profiles, sections, save } = useContent();
+  const focusProfiles = (focus?.slugs ?? []).map((s) => profiles.find((p) => p.slug === s)).filter(Boolean);
   const toast = useToast();
   const [draft, setDraft] = useState(photos);
   const [saving, setSaving] = useState(false);
@@ -63,7 +64,9 @@ export default function PhotosPage() {
   // Pick up saves, restores and resets.
   useEffect(() => setDraft(photos), [photos]);
 
-  const allSlots = useMemo(() => sections.flatMap((s) => s.slots), [sections]);
+  const shown = sections;
+  const allSlots = useMemo(() => shown.flatMap((s) => s.slots), [shown]);
+  const knownKeys = useMemo(() => new Set(allSlots.map((x) => x.key)), [allSlots]);
   const counts = (slots) => {
     const c = { replaced: 0, unsaved: 0 };
     for (const s of slots) {
@@ -74,7 +77,7 @@ export default function PhotosPage() {
   };
   const total = counts(allSlots);
   const dirty = total.unsaved > 0;
-  const active = useActiveSection(sections.map((s) => s.id));
+  const active = useActiveSection(shown.map((s) => s.id));
 
   useEffect(() => {
     if (!dirty) return undefined;
@@ -106,8 +109,7 @@ export default function PhotosPage() {
     setErrors([]);
     try {
       // Drop replacements for photos that no longer exist in the code (e.g. a removed profile).
-      const known = new Set(allSlots.map((s) => s.key));
-      await save(Object.fromEntries(Object.entries(draft).filter(([k]) => known.has(k))));
+      await save(Object.fromEntries(Object.entries(draft).filter(([k]) => knownKeys.has(k))));
       toast('Saved — the website now shows your photos.');
     } catch (e) {
       setErrors(e.details?.length ? e.details : [e.message]);
@@ -118,13 +120,14 @@ export default function PhotosPage() {
   };
 
   const jump = (id) => document.getElementById(`section-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const pages = [...new Set(sections.map((s) => s.page))];
+  const pages = [...new Set(shown.map((s) => s.page))];
+  const managedList = () => focusProfiles;
 
   return (
     <>
       <PageHeader
         title="Photos"
-        intro="Photos are grouped by where they appear on the website, top to bottom. Replace one, then press Save & publish. Text is edited in the landing page code (landingPage/src/content/defaultContent.js)."
+        intro="Photos are grouped by where they appear on the website, top to bottom. Replace one, then press Save & publish. Profile photos are edited with the profiles on the Profiles page; text is edited in the landing page code (landingPage/src/content/defaultContent.js)."
         actions={<a className="btn btn-default" href={SITE_URL} target="_blank" rel="noreferrer">Open website ↗</a>}
       />
       <ErrorList errors={errors} />
@@ -133,7 +136,7 @@ export default function PhotosPage() {
         {pages.map((p) => (
           <div key={p} className="section-nav-group">
             <span className="section-nav-page">{p}</span>
-            {sections.filter((s) => s.page === p).map((s) => {
+            {shown.filter((s) => s.page === p).map((s) => {
               const c = counts(s.slots);
               return (
                 <button
@@ -144,7 +147,7 @@ export default function PhotosPage() {
                   onClick={() => jump(s.id)}
                 >
                   {s.title}
-                  <small>{s.managed ? focus?.profiles.length ?? 0 : s.slots.length}</small>
+                  <small>{s.managed ? managedList(s).length : s.slots.length}</small>
                   {c.unsaved ? <i className="dot" title={`${c.unsaved} not saved yet`} /> : null}
                 </button>
               );
@@ -156,9 +159,9 @@ export default function PhotosPage() {
         </span>
       </nav>
 
-      {sections.map((s, i) => {
+      {shown.map((s, i) => {
         if (s.managed) {
-          const list = focus?.profiles ?? [];
+          const list = managedList(s);
           return (
             <section key={s.id} id={`section-${s.id}`} className={`card photo-section is-managed${active === s.id ? ' is-active' : ''}`}>
               <header className="card-head photo-section-head">
@@ -171,11 +174,11 @@ export default function PhotosPage() {
                 </div>
                 <div className="photo-section-meta">
                   <span className="pill pill-outline">{list.length} of 6 profiles</span>
-                  <Link className="btn btn-primary" to={s.managed}>Edit this section →</Link>
+                  <Link className="btn btn-primary" to={s.managed}>Edit on Profiles page →</Link>
                 </div>
               </header>
               <div className="card-body managed-strip">
-                {list.length ? list.map((p) => <Thumb key={p.slug} src={p.image} alt={p.title} />) : <span className="muted">No profiles yet — the section is hidden on the website.</span>}
+                {list.length ? list.map((p) => <Thumb key={p.slug} src={p.image} alt={p.title} />) : <span className="muted">No profiles chosen — the section is hidden on the website.</span>}
               </div>
             </section>
           );

@@ -4,7 +4,7 @@ import { SITE_URL } from './api.js';
 import { ContentProvider, useAuth, useContent } from './state.jsx';
 import { Button } from './components/kit.jsx';
 import PhotosPage from './pages/Photos.jsx';
-import FocusPage from './pages/Focus.jsx';
+import ProfilesPage from './pages/Profiles.jsx';
 import HistoryPage from './pages/History.jsx';
 
 function Login() {
@@ -47,7 +47,7 @@ function Login() {
 }
 
 const NAV = [
-  { to: '/focus', label: 'Profiles in focus' },
+  { to: '/profiles', label: 'Profiles' },
   { to: '/photos', label: 'Photos' },
   { to: '/history', label: 'History' },
 ];
@@ -88,10 +88,11 @@ function Shell() {
           <p className="muted">Loading…</p>
         ) : (
           <Routes>
-            <Route path="/focus" element={<FocusPage />} />
+            <Route path="/focus" element={<Navigate to="/profiles" replace />} />
+            <Route path="/profiles" element={<ProfilesPage />} />
             <Route path="/photos" element={<PhotosPage />} />
             <Route path="/history" element={<HistoryPage />} />
-            <Route path="*" element={<Navigate to="/photos" replace />} />
+            <Route path="*" element={<Navigate to="/profiles" replace />} />
           </Routes>
         )}
       </main>

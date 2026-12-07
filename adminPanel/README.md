@@ -1,8 +1,8 @@
 # Hyderabad Meet — Admin panel
 
-Manage the home page's **Profiles in focus** section and replace the website's photos. Changes are stored in MongoDB and appear on the landing page on its next page load.
+Manage the website's **profiles** (including which 6 the home page shows in **Profiles in focus**) and replace its page photos. Changes are stored in MongoDB and appear on the landing page on its next page load.
 
-**Everything else (copy, menus, other profiles, locations, contact details) is edited in code:** `landingPage/src/content/defaultContent.js`. Nothing in the database overrides it.
+**Everything else (copy, menus, locations, contact details) is edited in code:** `landingPage/src/content/defaultContent.js`.
 
 ## Run locally
 
@@ -36,21 +36,23 @@ See `.env.example`.
 
 ## What can be edited
 
-- **Profiles in focus** — the whole section: its heading and up to 6 profiles (photo, name, category, age, location, description). These profiles are not in `defaultContent.js`; they also get their own pages and appear first on the Profiles page. With no profiles the section is hidden.
-- **Photos** — grouped by where they appear on the site: the home hero, the home “experience” section, the About page, and the photo of each profile in `defaultContent.js`. Each can be uploaded, linked, or set back to the original photo from the code.
-- **History** — a snapshot is kept before every change (last 30); restore any of them, or reset to the original photos.
+- **Profiles** — every profile on the website, in website order: add, edit (photo, name, category, age, location, entry/price, tag, description, write-up), duplicate, reorder and remove. Saving a profile in the editor, or removing one, publishes straight away. Ages must be 18 or over.
+  - **Profiles in focus** (home page): press “Show on home page” on up to 6 profiles and order them at the top of the page. The small heading's count (“THE EDIT · 01—06”) is added automatically from how many are chosen; only the text before it (“THE EDIT”) is stored. With none chosen the section is hidden.
+  - The next 10 profiles fill “A wider point of view”; every profile is on the Profiles page, chosen ones first.
+  - Choosing, reordering and the section heading are published with the “Save & publish” bar.
+- **Photos** — the home hero, the home “experience” section and the About page. Each can be uploaded, linked, or set back to the original photo from the code. Profile photos are edited with the profiles.
+- **History** — a snapshot is kept before every change (last 30); restore any of them, or reset to the original page photos.
 
-To add, remove, rename or reorder the other profiles or locations, or change any other text, edit `defaultContent.js`. The first 10 profiles there fill “A wider point of view”. A new profile shows up in the admin panel's photo list automatically. Profile URLs are built from the profile name (`Anika Reddy` → `/profiles/anika-reddy`, see `withProfileUrls` in `landingPage/src/lib/utils.js`); a profile's `slug` is only its fixed id — changing it drops a replacement photo set for it.
+Locations and all other text are edited in `defaultContent.js`. Its `events` are only the starting profile list (copied into the database on first run) and what the site shows if the admin API can't be reached. Profile URLs are built from the profile name (`Anika Reddy` → `/profiles/anika-reddy`, see `withProfileUrls` in `landingPage/src/lib/utils.js`); a profile's `slug` is its fixed id.
 
 ## How it works
 
-- The database holds one document: `{ photos: { "<slot>": "<url>" }, focus: { heading, profiles } }`. A photo slot is `home.hero`, `home.experience`, `pages.about` or `events.<profile slug>`; a missing slot means “use the photo in the code”.
-- `GET /api/content` (public) returns `{ photos, focus }` with uploaded paths as absolute URLs. The landing page combines them with `defaultContent.js` (see `landingPage/src/content/ContentContext.jsx`). If the API is unreachable, the site still works but “Profiles in focus” is hidden.
-- `GET /api/admin/slots` lists the replaceable photos by reading `defaultContent.js` from `../landingPage` (re-read whenever the file changes). Slots are defined in `server/slots.js`.
+- The database holds one document: `{ photos: { "<slot>": "<url>" }, profiles: [ … ], focus: { heading, slugs } }`. A photo slot is `home.hero`, `home.experience` or `pages.about`; a missing slot means “use the photo in the code”. `focus.slugs` are the ids of the (up to 6) home-page profiles, in order. Older documents are converted on startup (`server/profiles.js`); the old document stays in History.
+- `GET /api/content` (public) returns `{ photos, profiles, focus }` with uploaded paths as absolute URLs. The landing page combines them with `defaultContent.js` (see `landingPage/src/content/ContentContext.jsx`).
+- `PUT /api/admin/profiles` saves `{ profiles, focus }` together.
 - `/api/admin/*` requires the admin session cookie (httpOnly, SameSite=Strict) plus an `X-Requested-With: hm-admin` header on writes. Sign-in is rate-limited.
-- Saves are validated (known slots, safe image URLs; focus profiles need a known location and an id not used by any other profile) and version-checked so two open tabs can't overwrite each other.
+- Saves are validated (safe image URLs; profiles need a known location, an age of 18+ and a unique id; home-page choices must be existing profiles) and version-checked so two open tabs can't overwrite each other.
 - Uploads are re-encoded to WebP (max 2400 px, metadata such as GPS stripped) into `adminPanel/uploads/`.
-- An older full-content database document is converted automatically on startup, keeping only its replaced photos; the old document stays in History.
 
 ## Production
 

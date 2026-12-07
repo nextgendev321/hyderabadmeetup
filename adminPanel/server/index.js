@@ -7,7 +7,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import { config } from './config.js';
 import { connectDb, getContent, saveData, listHistory, getHistoryData } from './db.js';
-import { photosSchema, focusSchema, formatZod } from './schemas.js';
+import { photosSchema, profilesPageSchema, formatZod } from './schemas.js';
 import { loadDefaultContent, loadSections } from './slots.js';
 import { checkCredentials, issueSession, clearSession, readSession, requireAdmin } from './auth.js';
 import { uploadMiddleware, processUpload } from './upload.js';
@@ -57,7 +57,9 @@ app.get(
   asyncRoute(async (req, res) => {
     const doc = await getContent();
     res.set('Cache-Control', 'no-cache'); // always revalidate so edits show on next load
-    res.json(absolutise({ photos: doc.data.photos ?? {}, focus: doc.data.focus ?? null }, originOf(req)));
+    res.json(
+      absolutise({ photos: doc.data.photos ?? {}, focus: doc.data.focus ?? null, profiles: doc.data.profiles ?? [] }, originOf(req)),
+    );
   }),
 );
 
@@ -109,33 +111,35 @@ admin.get(
 
 admin.get('/sections', asyncRoute(async (_req, res) => res.json(await loadSections())));
 
-/** Locations and the profiles that live in code, for the "Profiles in focus" editor. */
+/** Locations, for the profile editor. */
 admin.get(
   '/site-info',
   asyncRoute(async (_req, res) => {
     const c = await loadDefaultContent();
-    res.json({ areas: c.areas.map((a) => ({ slug: a.slug, name: a.name })), codeProfiles: c.events.map((e) => ({ slug: e.slug, title: e.title })) });
+    res.json({ areas: c.areas.map((a) => ({ slug: a.slug, name: a.name })) });
   }),
 );
 
+/** Saves the Profiles page: every profile, and the heading and choice of profiles for the home page's "Profiles in focus". */
 admin.put(
-  '/focus',
+  '/profiles',
   asyncRoute(async (req, res) => {
-    const parsed = focusSchema.safeParse(req.body?.focus);
+    const parsed = profilesPageSchema.safeParse({ profiles: req.body?.profiles, focus: req.body?.focus });
     if (!parsed.success) return res.status(400).json({ error: 'Some fields need attention.', details: formatZod(parsed.error) });
+    const { profiles, focus } = parsed.data;
     const c = await loadDefaultContent();
     const areas = new Set(c.areas.map((a) => a.slug));
-    const codeSlugs = new Set(c.events.map((e) => e.slug));
     const problems = [];
     const seen = new Set();
-    for (const p of parsed.data.profiles) {
+    for (const p of profiles) {
       if (!areas.has(p.area)) problems.push(`“${p.title}” uses a location that doesn't exist (“${p.area}”)`);
       if (seen.has(p.slug)) problems.push(`Two profiles share the id “${p.slug}”`);
-      if (codeSlugs.has(p.slug)) problems.push(`“${p.title}”: the id “${p.slug}” is already used by a profile in the code. Try a slightly different name`);
       seen.add(p.slug);
     }
+    if (new Set(focus.slugs).size !== focus.slugs.length) problems.push('A profile is chosen for the home page twice');
+    for (const s of focus.slugs) if (!seen.has(s)) problems.push(`The home page lists a profile that doesn't exist (“${s}”)`);
     if (problems.length) return res.status(400).json({ error: 'Some changes conflict with other content.', details: problems });
-    const updated = await saveData({ patch: { focus: parsed.data }, expectedVersion: req.body?.version, savedBy: req.admin, section: 'focus' });
+    const updated = await saveData({ patch: { profiles, focus }, expectedVersion: req.body?.version, savedBy: req.admin, section: 'profiles' });
     res.json({ data: updated.data, version: updated.version, updatedAt: updated.updatedAt });
   }),
 );
@@ -165,7 +169,7 @@ admin.post(
   '/history/:id/restore',
   asyncRoute(async (req, res) => {
     const current = await getContent();
-    const data = await getHistoryData(req.params.id, current.data.focus);
+    const data = await getHistoryData(req.params.id, current.data);
     if (!data) return res.status(404).json({ error: 'That version no longer exists.' });
     const updated = await saveData({ patch: data, savedBy: req.admin, section: 'restore' });
     res.json({ data: updated.data, version: updated.version, updatedAt: updated.updatedAt });

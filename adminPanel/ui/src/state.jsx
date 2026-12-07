@@ -58,15 +58,18 @@ export const useToast = () => useContext(ToastCtx);
 
 const ContentCtx = createContext(null);
 
-/** What the admin manages (photos, the "Profiles in focus" section) plus photo sections and site info read from the landing page code. */
+/**
+ * What the admin manages — page photos, every profile, and "Profiles in focus" ({ heading, slugs }: which profiles the
+ * home page shows) — plus photo sections and locations read from the landing page code.
+ */
 export function ContentProvider({ children }) {
   const { expire } = useAuth();
-  const [state, setState] = useState({ photos: null, focus: null, sections: null, siteInfo: null, version: null, updatedAt: null, error: null });
+  const [state, setState] = useState({ photos: null, focus: null, profiles: [], sections: null, siteInfo: null, version: null, updatedAt: null, error: null });
   const versionRef = useRef(null);
 
   const apply = useCallback((r) => {
     versionRef.current = r.version;
-    setState((s) => ({ ...s, photos: r.data.photos ?? {}, focus: r.data.focus ?? null, version: r.version, updatedAt: r.updatedAt, error: null }));
+    setState((s) => ({ ...s, photos: r.data.photos ?? {}, focus: r.data.focus ?? null, profiles: r.data.profiles ?? [], version: r.version, updatedAt: r.updatedAt, error: null }));
   }, []);
 
   const handle = useCallback(
@@ -101,7 +104,7 @@ export function ContentProvider({ children }) {
       ready: Boolean(state.photos && state.sections && state.siteInfo),
       reload,
       save: (photos) => api.savePhotos(photos, versionRef.current).then(apply).catch(handle),
-      saveFocus: (focus) => api.saveFocus(focus, versionRef.current).then(apply).catch(handle),
+      saveProfiles: (profiles, focus) => api.saveProfiles(profiles, focus, versionRef.current).then(apply).catch(handle),
       restore: (id) => api.restore(id).then(apply).catch(handle),
       reset: () => api.reset().then(apply).catch(handle),
     }),
