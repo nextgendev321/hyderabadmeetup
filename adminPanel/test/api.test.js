@@ -88,7 +88,7 @@ after(async () => {
 });
 
 test('health and public content work without signing in', async () => {
-  assert.deepEqual((await call('GET', '/api/health', { auth: false })).body, { ok: true });
+  assert.deepEqual((await call('GET', '/api/health', { auth: false })).body, { ok: true, database: 'connected' });
   const r = await call('GET', '/api/content', { auth: false });
   assert.equal(r.status, 200);
   assert.ok(Array.isArray(r.body.profiles) && r.body.profiles.length > 0, 'fresh database starts with the code profiles');

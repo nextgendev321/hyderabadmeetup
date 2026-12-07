@@ -104,17 +104,21 @@ const missing = [
   onVercel && !config.blobToken && 'BLOB_READ_WRITE_TOKEN',
 ].filter(Boolean);
 
-/** A broken setup stops the local server; on Vercel it fails each request with the reason in the function logs. */
+/**
+ * Setup problems (names of settings only, never their values). A broken setup stops the local server;
+ * on Vercel the function keeps running and /api/health lists the problems (see app.js).
+ */
+export const setupProblems = [];
 function fail(message) {
   console.error(`[config] ${message}`);
-  if (onVercel) throw new Error(message);
-  process.exit(1);
+  if (onVercel) setupProblems.push(message);
+  else process.exit(1);
 }
 for (const a of config.admins) {
   if (!a.username || !a.password) fail(`Set both ${a.userKey} and ${a.passKey} (or neither).`);
   if (a.password.length < 12) fail(`${a.passKey} must be at least 12 characters.`);
 }
-const names = config.admins.map((a) => a.username.toLowerCase());
+const names = config.admins.filter((a) => a.username).map((a) => a.username.toLowerCase());
 if (new Set(names).size !== names.length) fail('Two admin accounts have the same username.');
 if (missing.length) {
   fail(`Missing required setting(s) ${onVercel ? "in the Vercel project's Environment Variables" : 'in adminPanel/.env'}: ${missing.join(', ')}`);

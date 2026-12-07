@@ -5,7 +5,7 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import { config } from './config.js';
+import { config, setupProblems } from './config.js';
 import { connectDb, getContent, saveData, listHistory, getHistoryData } from './db.js';
 import { photosSchema, profilesPageSchema, formatZod } from './schemas.js';
 import { loadDefaultContent, loadSections } from './slots.js';
@@ -52,6 +52,12 @@ export function whenReady() {
   return ready;
 }
 
+// Missing/invalid settings (on Vercel): every API call explains what to fix instead of crashing.
+app.use('/api', (_req, res, next) => {
+  if (!setupProblems.length) return next();
+  res.status(500).json({ ok: false, error: 'The server is not set up yet.', problems: setupProblems });
+});
+
 app.use('/api', (req, _res, next) => (req.path === '/health' ? next() : whenReady().then(() => next(), next)));
 
 const asyncRoute = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -69,7 +75,21 @@ const originOf = (req) => config.publicUrl || `${req.protocol}://${req.get('host
 
 /* ---------- Public ---------- */
 
-app.get('/api/health', (_req, res) => res.json({ ok: true }));
+/** Also checks the database, so a deployment can be verified in one request. Never reveals settings' values. */
+app.get('/api/health', async (_req, res) => {
+  try {
+    await whenReady();
+    res.json({ ok: true, database: 'connected' });
+  } catch (err) {
+    console.error('[health] database:', err);
+    res.status(500).json({
+      ok: false,
+      database: 'unreachable',
+      reason: err?.name ?? 'Error',
+      hint: 'Check MONGO_URI (and DB_USER/DB_PASSWORD) and MongoDB Atlas → Network Access → 0.0.0.0/0.',
+    });
+  }
+});
 
 app.get(
   '/api/content',

@@ -2,7 +2,6 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import multer from 'multer';
-import sharp from 'sharp';
 import { config } from './config.js';
 
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -23,6 +22,8 @@ export const uploadMiddleware = multer({
  * (e.g. GPS location in phone photos), caps the size and converts to WebP.
  */
 export async function processUpload(file) {
+  // Loaded on first upload, so a problem with the image library can't take the whole API down.
+  const { default: sharp } = await import('sharp');
   let pipeline;
   try {
     pipeline = sharp(file.buffer, { failOn: 'error' }).rotate();
