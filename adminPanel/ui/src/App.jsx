@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { SITE_URL } from './api.js';
 import { ContentProvider, useAuth, useContent } from './state.jsx';
-import { Button } from './components/kit.jsx';
+import { Button, PasswordBox } from './components/kit.jsx';
+import ChangePassword from './components/ChangePassword.jsx';
 import PhotosPage from './pages/Photos.jsx';
 import ProfilesPage from './pages/Profiles.jsx';
 import HistoryPage from './pages/History.jsx';
@@ -37,7 +38,7 @@ function Login() {
         </label>
         <label>
           Password
-          <input type="password" autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} required />
+          <PasswordBox autoComplete="current-password" value={p} onChange={setP} required />
         </label>
         {error ? <p className="field-error" role="alert">{error}</p> : null}
         <button className="btn btn-primary btn-block" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
@@ -56,6 +57,7 @@ function Shell() {
   const { user, logout } = useAuth();
   const { ready, error, reload } = useContent();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
 
   return (
     <div className="shell">
@@ -76,9 +78,11 @@ function Shell() {
         <div className="side-foot">
           <a href={SITE_URL} target="_blank" rel="noreferrer">Open website ↗</a>
           <span>Signed in as {user}</span>
+          <Button onClick={() => setChangingPassword(true)}>Change password</Button>
           <Button onClick={logout}>Sign out</Button>
         </div>
       </aside>
+      {changingPassword ? <ChangePassword onClose={() => setChangingPassword(false)} /> : null}
       <main className="content">
         {error && !ready ? (
           <div className="error-list" role="alert">

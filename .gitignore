@@ -7,3 +7,4 @@ dist/
 !landingPage/.env.production
 .playwright-mcp/
 adminPanel/uploads/
+.vercel

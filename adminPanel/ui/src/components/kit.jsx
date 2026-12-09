@@ -33,6 +33,42 @@ export function TextInput({ label, hint, error, value, onChange, wide, ...rest }
   );
 }
 
+const EyeIcon = ({ open }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+    <circle cx="12" cy="12" r="3" />
+    {open ? null : <path d="M4 4l16 16" />}
+  </svg>
+);
+
+/** A password box with an eye button that shows or hides what was typed. Other props go to the <input>. */
+export function PasswordBox({ value, onChange, ...rest }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="password-box">
+      <input {...rest} type={shown ? 'text' : 'password'} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
+      <button
+        type="button"
+        className="password-eye"
+        onClick={() => setShown((s) => !s)}
+        aria-label={shown ? 'Hide password' : 'Show password'}
+        aria-pressed={shown}
+        title={shown ? 'Hide password' : 'Show password'}
+      >
+        <EyeIcon open={!shown} />
+      </button>
+    </div>
+  );
+}
+
+export function PasswordInput({ label, hint, error, value, onChange, wide, ...rest }) {
+  return (
+    <Field label={label} hint={hint} error={error} wide={wide}>
+      {(id) => <PasswordBox id={id} value={value} onChange={onChange} {...rest} />}
+    </Field>
+  );
+}
+
 export function TextArea({ label, hint, error, value, onChange, rows = 4, wide = true, ...rest }) {
   return (
     <Field label={label} hint={hint} error={error} wide={wide}>

@@ -9,7 +9,8 @@ import { config, setupProblems } from './config.js';
 import { connectDb, getContent, saveData, listHistory, getHistoryData } from './db.js';
 import { photosSchema, profilesPageSchema, formatZod } from './schemas.js';
 import { loadDefaultContent, loadSections } from './slots.js';
-import { checkCredentials, issueSession, clearSession, readSession, requireAdmin } from './auth.js';
+import { checkCredentials, issueSession, clearSession, readSession, requireAdmin, passwordMatches } from './auth.js';
+import { savePassword } from './credentials.js';
 import { uploadMiddleware, processUpload } from './upload.js';
 
 /**
@@ -119,29 +120,38 @@ if (!config.blobToken) {
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
+  // Only failed attempts count: behind the Netlify proxy every admin can share one address.
+  skipSuccessfulRequests: true,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: 'Too many sign-in attempts. Try again in 15 minutes.' },
 });
 
-app.post('/api/admin/login', loginLimiter, (req, res) => {
-  const { username = '', password = '' } = req.body ?? {};
-  const account = checkCredentials(username, password);
-  if (!account) return res.status(401).json({ error: 'Incorrect username or password.' });
-  issueSession(res, account);
-  res.json({ user: account.username });
-});
+app.post(
+  '/api/admin/login',
+  loginLimiter,
+  asyncRoute(async (req, res) => {
+    const { username = '', password = '' } = req.body ?? {};
+    const account = await checkCredentials(username, password);
+    if (!account) return res.status(401).json({ error: 'Incorrect username or password.' });
+    await issueSession(res, account);
+    res.json({ user: account.username });
+  }),
+);
 
 app.post('/api/admin/logout', (_req, res) => {
   clearSession(res);
   res.json({ ok: true });
 });
 
-app.get('/api/admin/me', (req, res) => {
-  const s = readSession(req);
-  if (!s) return res.status(401).json({ error: 'Not signed in.' });
-  res.json({ user: s.sub });
-});
+app.get(
+  '/api/admin/me',
+  asyncRoute(async (req, res) => {
+    const s = await readSession(req);
+    if (!s) return res.status(401).json({ error: 'Not signed in.' });
+    res.json({ user: s.sub });
+  }),
+);
 
 /* ---------- Admin content ---------- */
 
@@ -228,6 +238,40 @@ admin.post(
   asyncRoute(async (req, res) => {
     const updated = await saveData({ patch: { photos: {} }, savedBy: req.admin, section: 'reset' });
     res.json({ data: updated.data, version: updated.version, updatedAt: updated.updatedAt });
+  }),
+);
+
+/**
+ * An admin changes their own password; the current one is required. The new password is stored hashed in the
+ * database, the account is signed out on every other device, and this browser gets a fresh session.
+ * (A forgotten password is reset by changing the account's ADMIN_PASSWORD… setting — see credentials.js.)
+ */
+const passwordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many attempts. Try again in 15 minutes.' },
+});
+
+admin.post(
+  '/password',
+  passwordLimiter,
+  asyncRoute(async (req, res) => {
+    const { currentPassword, newPassword } = req.body ?? {};
+    if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
+      return res.status(400).json({ error: 'Enter your current password and a new one.' });
+    }
+    // 400, not 401: a wrong current password must not sign the admin out of the panel.
+    if (!(await passwordMatches(req.account, currentPassword))) {
+      return res.status(400).json({ error: 'Your current password is incorrect.' });
+    }
+    if (newPassword.length < 12) return res.status(400).json({ error: 'The new password must be at least 12 characters.' });
+    if (newPassword.length > 200) return res.status(400).json({ error: 'The new password must be at most 200 characters.' });
+    if (newPassword === currentPassword) return res.status(400).json({ error: 'The new password must be different from the current one.' });
+    await savePassword(req.account, newPassword);
+    await issueSession(res, req.account);
+    res.json({ ok: true });
   }),
 );
 

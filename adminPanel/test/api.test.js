@@ -261,6 +261,41 @@ test("changing an account's password signs that account out everywhere, and only
   assert.equal((await call('POST', '/api/admin/login', { body: { username: 'Second', password: 'a-brand-new-password-789' }, auth: false })).status, 200);
 });
 
+test('an admin changes their own password: current one required, other devices signed out, settings can reset it', async () => {
+  const login = (password) => call('POST', '/api/admin/login', { body: { username: 'Second', password }, auth: false });
+  const cookieOf = (r) => r.headers.get('set-cookie').split(';')[0];
+  const setting = 'a-brand-new-password-789'; // ADMIN_PASSWORD_2 as the previous test left it
+  const here = cookieOf(await login(setting));
+  const elsewhere = cookieOf(await login(setting));
+  const change = (body, opts = {}) => call('POST', '/api/admin/password', { body, headers: { Cookie: here }, auth: false, ...opts });
+
+  assert.equal((await change({ currentPassword: setting, newPassword: 'changed-by-admin-1' }, { csrf: false })).status, 403);
+  const wrong = await change({ currentPassword: 'not-my-password', newPassword: 'changed-by-admin-1' });
+  assert.equal(wrong.status, 400, 'a wrong current password is refused without signing out');
+  assert.match(wrong.body.error, /current password is incorrect/);
+  assert.equal((await change({ currentPassword: setting, newPassword: 'short' })).status, 400);
+  assert.equal((await change({ currentPassword: setting, newPassword: setting })).status, 400);
+  assert.equal((await change({ currentPassword: setting, newPassword: { $ne: 1 } })).status, 400);
+  assert.equal((await call('POST', '/api/admin/password', { body: { currentPassword: setting, newPassword: 'x'.repeat(20) }, auth: false })).status, 401);
+
+  const ok = await change({ currentPassword: setting, newPassword: 'changed-by-admin-1' });
+  assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  const fresh = cookieOf(ok);
+  assert.equal((await call('GET', '/api/admin/me', { headers: { Cookie: fresh }, auth: false })).status, 200, 'this browser stays signed in');
+  assert.equal((await call('GET', '/api/admin/me', { headers: { Cookie: elsewhere }, auth: false })).status, 401, 'other devices are signed out');
+  assert.equal((await call('GET', '/api/admin/me')).status, 200, 'other accounts are not affected');
+  assert.equal((await login(setting)).status, 401, 'the old password no longer works');
+  assert.equal((await login('changed-by-admin-1')).status, 200);
+  const stored = await mongoose.connection.db.collection('admincredentials').findOne({ _id: 'second' });
+  assert.ok(stored && !JSON.stringify(stored).includes('changed-by-admin-1'), 'stored hashed, never in plain text');
+
+  // Forgotten password: changing the account's setting (and restarting) makes the setting the password again.
+  config.admins.find((a) => a.username === 'Second').password = 'reset-by-settings-0';
+  assert.equal((await call('GET', '/api/admin/me', { headers: { Cookie: fresh }, auth: false })).status, 401);
+  assert.equal((await login('changed-by-admin-1')).status, 401);
+  assert.equal((await login('reset-by-settings-0')).status, 200);
+});
+
 test('signing out ends the session', async () => {
   await call('POST', '/api/admin/logout');
   cookie = '';

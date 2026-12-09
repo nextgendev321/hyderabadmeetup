@@ -121,6 +121,12 @@ input, textarea, select {
   padding: 9px 11px; font: inherit;
 }
 textarea { resize: vertical; min-height: 64px; }
+.password-box { position: relative; }
+.password-box input { padding-right: 42px; }
+.password-eye { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); display: grid; place-items: center;
+  width: 34px; height: 30px; background: none; border: 0; border-radius: var(--radius); color: var(--muted); cursor: pointer; }
+.password-eye:hover { color: var(--gold); }
+.password-eye:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 input:focus, textarea:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px #d4af7226; }
 .form-grid, .editor-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; align-content: start; }
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }

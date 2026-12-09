@@ -29,6 +29,7 @@ export const api = {
   me: () => request('GET', '/api/admin/me'),
   login: (username, password) => request('POST', '/api/admin/login', { username, password }),
   logout: () => request('POST', '/api/admin/logout'),
+  changePassword: (currentPassword, newPassword) => request('POST', '/api/admin/password', { currentPassword, newPassword }),
   getContent: () => request('GET', '/api/admin/content'),
   sections: () => request('GET', '/api/admin/sections'),
   savePhotos: (photos, version) => request('PUT', '/api/admin/photos', { photos, version }),

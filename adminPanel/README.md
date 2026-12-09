@@ -48,7 +48,8 @@ Locations and all other text are edited in `defaultContent.js`. Its `events` are
 ## Admin accounts and passwords
 
 - Accounts come from settings: `ADMIN_USERNAME` + `ADMIN_PASSWORD`, plus optional `ADMIN_USERNAME_2` + `ADMIN_PASSWORD_2` … up to `_9`. Passwords need 12+ characters; usernames are not case-sensitive. History shows which account made each change.
-- **Change a password:** edit the `ADMIN_PASSWORD…` value (locally in `adminPanel/.env`, then restart the API; on Vercel in Settings → Environment Variables, then redeploy). The account is signed out everywhere; others stay signed in.
+- **Change your own password:** in the admin panel, **Change password** (bottom of the sidebar). Enter the current password and the new one (12+ characters) twice. The new password is stored hashed (scrypt) in the database, in the `admincredentials` collection, and replaces the setting for that account. The account is signed out on every other device; this browser stays signed in.
+- **Reset a forgotten password:** set a new `ADMIN_PASSWORD…` value for that account (locally in `adminPanel/.env`, then restart the API; on Vercel in Settings → Environment Variables, then redeploy). A changed setting always wins over a password changed in the panel, and the account is signed out everywhere; others stay signed in.
 - **Remove an account:** delete its two settings and restart/redeploy — its sessions end immediately.
 - Changing `JWT_SECRET` signs out every account.
 
