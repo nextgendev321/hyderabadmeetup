@@ -1,0 +1,22 @@
+# Netlify settings for the admin panel's web pages. In Netlify set Base directory = adminPanel.
+# The API itself runs elsewhere (Vercel); Netlify forwards /api/* to it, so the browser sees one site
+# and the sign-in cookie (SameSite=Strict, same-origin requests in ui/src/api.js) keeps working.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Change this address if your API project has a different URL, then commit and redeploy.
+[[redirects]]
+  from = "/api/*"
+  to = "https://hyderabadmeetup-server.vercel.app/api/:splat"
+  status = 200
+  force = true
+
+# Single-page app: every other address is served by index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
